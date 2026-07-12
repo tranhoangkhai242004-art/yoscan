@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Kết quả đối sánh{% endblock %}
+{% block main_class %}kq-page{% endblock %}
+
+{% block head %}
+<style>
+
+.kq-page .page-hero { margin: 8px 30px 0; }
+.kq-page .page-hero p b { color: #ffffff; }
+@media (max-width: 560px) { .kq-page .page-hero { margin-left: 16px; margin-right: 16px; } }
+
+
+.kq-page .img-head img, .crop-thumb { cursor: zoom-in; transition: box-shadow .15s; }
+.kq-page .img-head img:hover, .crop-thumb:hover { box-shadow: 0 0 0 3px rgba(0, 42, 84, .18); }
+.lb-overlay { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center;
+    padding: 30px; background: rgba(0, 22, 48, .82); cursor: zoom-out; }
+.lb-overlay.show { display: flex; }
+.lb-overlay img { max-width: 96%; max-height: 92vh; border-radius: 8px; background: #fff;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .55); cursor: default; }
+.lb-close { position: absolute; top: 18px; right: 22px; width: 42px; height: 42px; border-radius: 50%;
+    border: none; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .15s; }
+.lb-close:hover { background: rgba(255, 255, 255, .3); }
+.lb-close svg { width: 22px; height: 22px; }
+
+
+.img-block.collapsible .img-head { cursor: pointer; user-select: none; }
+.img-block.collapsible .img-head:hover { background: #f3f7fd; }
+.img-block.collapsible .block-body { display: none; }
+.img-block.collapsible.is-open .block-body { display: block; }
+.block-chevron { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
+    border-radius: 9px; color: var(--muted); border: 1px solid var(--border); background: #fff;
+    transition: transform .22s ease, color .15s; }
+.block-chevron svg { width: 18px; height: 18px; }
+.img-block.is-open .block-chevron { transform: rotate(180deg); color: var(--primary); }
+.kq-chip { font-weight: 700; }
+.kq-chip.chip-lech { background: #fdecec; color: var(--err); border-color: #f5c2c2; }
+.kq-chip.chip-miss { background: #fff4e5; color: var(--warn); border-color: #fed7aa; }
+.kq-chip.chip-ok { background: #e9f7ef; color: var(--ok); border-color: #b7e4c7; }
+.kq-fold-bar { display: flex; justify-content: flex-end; gap: 10px; margin: -6px 0 14px; }
+.kq-fold-btn { font-size: 13px; font-weight: 600; color: var(--primary-deep); background: var(--primary-soft);
+    border: 1px solid var(--primary-soft2); border-radius: 9px; padding: 7px 14px; cursor: pointer; font-family: inherit; }
+.kq-fold-btn:hover { background: var(--primary-soft2); }
+@media (prefers-reduced-motion: reduce) { .block-chevron { transition: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero kq-hero">
+    <div class="page-hero-main">
+        <span class="page-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {{ 'Lịch sử rà soát' if lich_su else 'Kết quả rà soát' }}
+        </span>
+        <h1>{{ 'Chi tiết lịch sử đối sánh' if lich_su else 'Kết quả đối sánh' }}</h1>
+        <p>Chế độ: <b>{{ che_do }}</b> · {{ khoi_anh|length }} ảnh{% if lich_su %} · <b>{{ lich_su.NgayDoiSanh }}</b> · {{ lich_su.NguoiDoiSanh }}{% endif %}</p>
+    </div>
+    <div class="page-hero-actions">
+        {% if du_lieu_xuat %}
+        <button type="button" class="btn btn-success btn-lg" id="btnXuatExcel"
+                title="Xuất Excel: định danh SV lấy từ danh sách gốc, 2 cột điểm lấy từ ảnh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Xuất Excel
+        </button>
+        {% endif %}
+        {% if lich_su %}
+        <a href="{{ url_for('lich_su') }}" class="btn btn-ghost">← Lịch sử đối sánh</a>
+        {% else %}
+        <a href="{{ url_for('doi_sanh') }}" class="btn btn-ghost">← Đối sánh ảnh khác</a>
+        {% endif %}
+    </div>
+    <span class="page-hero-art">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+    </span>
+</div>
+
+{% if du_lieu_xuat %}
+
+<script type="application/json" id="xuatData">{{ du_lieu_xuat|tojson }}</script>
+<form id="xuatForm" method="post" action="{{ url_for('doi_sanh_xuat') }}" hidden>
+    <input type="hidden" name="du_lieu" id="xuatDuLieu">
+</form>
+{% endif %}
+
+<div class="kq-body">
+    <div class="summary">
+        <div class="sumcard t-total"><div class="n">{{ thong_ke.tong }}</div><div class="l">Dòng nhận diện</div></div>
+        <div class="sumcard t-ok"><div class="n">{{ thong_ke.khop }}</div><div class="l">Khớp điểm</div></div>
+        <div class="sumcard t-lech"><div class="n">{{ thong_ke.lech }}</div><div class="l">Không khớp</div></div>
+        <div class="sumcard t-miss"><div class="n">{{ thong_ke.khong_thay }}</div><div class="l">Không thấy SV</div></div>
+        <div class="sumcard"><div class="n">{{ thong_ke.da_luu_khongkhop }}</div><div class="l">Đã lưu KHÔNGKHỚP</div></div>
+    </div>
+
+    {% set nhieu_khoi = (khoi_anh | length) > 1 %}
+    {% if nhieu_khoi %}
+    <div class="kq-fold-bar">
+        <button type="button" class="kq-fold-btn" id="kqOpenAll">Mở tất cả</button>
+        <button type="button" class="kq-fold-btn" id="kqFoldAll">Thu gọn tất cả</button>
+    </div>
+    {% endif %}
+
+    {% for block in khoi_anh %}
+    
+    {% set ns = namespace(lech=0, miss=0, khop=0) %}
+    {% for r in block.ket_qua or [] %}
+      {% if r.trang_thai == 'KHÔNG KHỚP' %}{% set ns.lech = ns.lech + 1 %}
+      {% elif r.trang_thai == 'KHÔNG TÌM THẤY SV' %}{% set ns.miss = ns.miss + 1 %}
+      {% elif r.trang_thai == 'KHỚP' %}{% set ns.khop = ns.khop + 1 %}
+      {% endif %}
+    {% endfor %}
+    <section class="img-block{% if nhieu_khoi %} collapsible{% endif %}">
+        <div class="img-head">
+            
+            {% for u in (block.trang_urls or [block.image_url]) %}
+            <img src="{{ u }}" alt="phieu diem trang {{ loop.index }}">
+            {% endfor %}
+            <div class="img-meta">
+                {% if (block.trang_urls or [])|length > 1 %}<span class="meta-pill">{{ block.trang_urls|length }} trang</span>{% endif %}
+                {% if block.dot %}
+                
+                {% set D = block.dot %}
+                
+                {% set d_ten = D.TenHocPhan or D.TenHP %}
+                {% set d_ma = D.MaHocPhan or D.MaHP %}
+                {% set d_nhom = D.NhomHP or D.NhomHocPhan %}
+                {% set d_hknh = D.HocKiNamHoc or D.Hocki_NamHoc %}
+                {% if d_ten or d_ma %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>{{ d_ten or d_ma }}</span>{% endif %}
+                {% if d_ma %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Mã HP: {{ d_ma }}</span>{% endif %}
+                {% if d_nhom %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Nhóm {{ d_nhom }}</span>{% endif %}
+                {% if d_hknh %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>{{ d_hknh }}</span>{% endif %}
+                {% if D.TenKhoa %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>{{ D.TenKhoa }}</span>{% endif %}
+                {% else %}
+                
+                {% set H = block.header %}
+                {% set ten_mon = H.mon or H.hoc_phan %}
+                {% if ten_mon %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>{{ ten_mon }}</span>{% endif %}
+                {% if H.nhom %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Nhóm {{ H.nhom }}</span>{% endif %}
+                {% if H.hoc_ky %}<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>{{ H.hoc_ky }}</span>{% endif %}
+                {% endif %}
+                {% if ns.lech %}<span class="meta-pill kq-chip chip-lech">{{ ns.lech }} không khớp</span>{% endif %}
+                {% if ns.miss %}<span class="meta-pill kq-chip chip-miss">{{ ns.miss }} không thấy</span>{% endif %}
+                {% if ns.khop %}<span class="meta-pill kq-chip chip-ok">{{ ns.khop }} khớp</span>{% endif %}
+                <span class="meta-pill meta-count">{{ block.ket_qua|length }} dòng</span>
+            </div>
+            {% if nhieu_khoi %}
+            <span class="block-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="block-body">
+        {% if block.ket_qua %}
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Ảnh dòng</th>
+                        <th>MSSV</th>
+                        <th>Họ tên</th>
+                        <th>Ngày sinh</th>
+                        <th>Lớp</th>
+                        <th>Đ.KT<br><small>OCR / gốc</small></th>
+                        <th>Đ.Thi<br><small>OCR / gốc</small></th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in block.ket_qua %}
+                    {% if r.trang_thai == 'KHÔNG KHỚP' %}{% set rcls='r-lech' %}
+                    {% elif r.trang_thai == 'KHÔNG TÌM THẤY SV' %}{% set rcls='r-miss' %}
+                    {% else %}{% set rcls='' %}{% endif %}
+                    
+                    {% set found = r.mssv_goc %}
+                    <tr class="{{ rcls }}">
+                        <td>
+                            {% if r.crop_url %}<img class="crop-thumb" src="{{ r.crop_url }}" alt="dong">{% endif %}
+                            {% if r.trang and r.trang > 1 %}<div style="font-size:11px;color:var(--muted);margin-top:3px">trang {{ r.trang }}</div>{% endif %}
+                        </td>
+                        <td><code>{{ (r.mssv_goc or r.mssv) or '-' }}</code>
+                            {% if found and r.cach_khop == 'ten_ns_lop' %}<div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35">↳ khớp theo Tên/Ngày sinh/Lớp (OCR đọc MSSV: {{ r.mssv or '?' }})</div>{% endif %}
+                        </td>
+                        <td>{{ (r.ten_goc if found else r.hoten) or '-' }}</td>
+                        <td>{{ (r.ngaysinh_goc or r.ngaysinh if found else r.ngaysinh) or '-' }}</td>
+                        <td>{{ (r.lop_goc or r.lop if found else r.lop) or '-' }}</td>
+                        <td class="score">
+                            {{ r.diem_kt or '?' }}
+                            {% if r.mssv_goc %}<small style="color:var(--muted)"> / {{ r.diem_kt_goc }}</small>{% endif %}
+                        </td>
+                        <td class="score">
+                            {{ r.diem_thi or '?' }}
+                            {% if r.mssv_goc %}<small style="color:var(--muted)"> / {{ r.diem_thi_goc }}</small>{% endif %}
+                        </td>
+                        <td>
+                            {% if r.trang_thai == 'KHỚP' %}
+                              <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Khớp</span>
+                            {% elif r.trang_thai == 'KHÔNG KHỚP' %}
+                              <span class="badge badge-lech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Không khớp</span>
+                            {% else %}
+                              <span class="badge badge-miss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Không thấy SV</span>
+                            {% endif %}
+                            
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% elif block.chua_chon_dot %}
+        <div class="empty">Chưa chọn đợt điểm cho phiếu này nên chưa đối sánh.</div>
+        {% else %}
+        <div class="empty">Không nhận diện được dòng điểm nào trên ảnh này.</div>
+        {% endif %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+
+
+<div class="lb-overlay" id="lbOverlay">
+    <button type="button" class="lb-close" id="lbClose" title="Đóng" aria-label="Đóng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <img id="lbImg" src="" alt="Xem ảnh">
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+
+(function () {
+    var data = document.getElementById('xuatData');
+    var btn = document.getElementById('btnXuatExcel');
+    var inp = document.getElementById('xuatDuLieu');
+    var frm = document.getElementById('xuatForm');
+    if (!data || !btn || !inp || !frm) return;
+    btn.addEventListener('click', function () {
+        inp.value = data.textContent;
+        frm.submit();
+    });
+})();
+
+
+(function () {
+    var blocks = [].slice.call(document.querySelectorAll('.img-block.collapsible'));
+    if (!blocks.length) return;
+    blocks.forEach(function (b) {
+        var head = b.querySelector('.img-head');
+        if (!head) return;
+        head.addEventListener('click', function (e) {
+            if (e.target.closest('img')) return;
+            b.classList.toggle('is-open');
+        });
+    });
+    var openAll = document.getElementById('kqOpenAll');
+    var foldAll = document.getElementById('kqFoldAll');
+    if (openAll) openAll.addEventListener('click', function () {
+        blocks.forEach(function (b) { b.classList.add('is-open'); });
+    });
+    if (foldAll) foldAll.addEventListener('click', function () {
+        blocks.forEach(function (b) { b.classList.remove('is-open'); });
+    });
+})();
+
+
+(function () {
+    var overlay = document.getElementById('lbOverlay');
+    var lbImg = document.getElementById('lbImg');
+    var lbClose = document.getElementById('lbClose');
+    if (!overlay || !lbImg) return;
+
+    function open(src) { lbImg.src = src; overlay.classList.add('show'); }
+    function close() { overlay.classList.remove('show'); lbImg.src = ''; }
+
+    document.addEventListener('click', function (e) {
+        var img = e.target.closest('.crop-thumb, .img-head img');
+        if (!img || !img.src) return;
+        open(img.src);
+    });
+    overlay.addEventListener('click', function (e) { if (e.target !== lbImg) close(); });
+    lbClose.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+{% endblock %}

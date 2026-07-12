@@ -1,0 +1,17 @@
+flask
+python-dotenv
+mysql-connector-python
+werkzeug
+requests
+pandas
+openpyxl
+beautifulsoup4
+lxml
+ultralytics
+vietocr
+torch
+torchvision
+pillow
+opencv-python
+numpy
+pymupdf

@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}Quản trị · Tài khoản{% endblock %}
+
+{% block head %}
+<style>
+  
+  main.page { max-width:none; padding-left:20px; padding-right:20px; }
+  body main.page { padding-top:8px !important; }
+
+  
+  .tk-name { font-weight:600; color:var(--ink); }
+  .tk-code { font-size:11.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace; }
+  .tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px;
+         font-size:12px; font-weight:700; white-space:nowrap; }
+  .st-active { background:var(--ok-soft); color:#15803d; }
+  .st-locked { background:var(--err-soft); color:#b91c1c; }
+  .tag-me { background:var(--primary-soft); color:var(--primary-deep); }
+
+  .row-actions { display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; }
+  .icon-btn { width:34px; height:34px; border-radius:9px; border:1px solid var(--border-strong);
+              background:#fff; color:var(--muted); cursor:pointer; display:inline-grid; place-items:center;
+              transition:.15s; }
+  .icon-btn svg { width:16px; height:16px; }
+  .icon-btn:hover { color:var(--primary); border-color:var(--primary-soft2); background:var(--primary-soft); }
+  .icon-btn.warn:hover { color:#b45309; border-color:#fcd34d; background:#fffbeb; }
+  .icon-btn.danger:hover { color:#b91c1c; border-color:#fca5a5; background:#fef2f2; }
+  .icon-btn:disabled { opacity:.35; cursor:not-allowed; }
+
+  
+  .ovl { position:fixed; inset:0; background:rgba(7,30,55,.45); backdrop-filter:blur(2px);
+         display:none; align-items:center; justify-content:center; z-index:1000; padding:18px; }
+  .ovl.show { display:flex; }
+  .ovl .box { background:#fff; width:100%; max-width:460px; border-radius:18px; padding:22px 22px 20px;
+              box-shadow:0 24px 60px rgba(0,42,84,.28); animation:tkpop .22s cubic-bezier(.2,.8,.3,1); }
+  @keyframes tkpop { from{opacity:0; transform:translateY(10px) scale(.98)} to{opacity:1; transform:none} }
+  .ovl h3 { margin:0 0 3px; font-size:18px; color:var(--ink); }
+  .ovl .m-sub { margin:0 0 16px; font-size:13px; color:var(--muted); }
+  .fld { margin-bottom:12px; }
+  .fld label { display:block; font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:5px; }
+  .fld input, .fld select { width:100%; padding:10px 12px; border:1.5px solid var(--border-strong);
+              border-radius:10px; font-size:14px; font-family:inherit; color:var(--ink); background:#fff; transition:.15s; }
+  .fld input:focus, .fld select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(4,60,111,.12); }
+  .fld-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:480px){ .fld-row{ grid-template-columns:1fr; } }
+  
+  #tkTable { min-width: 880px; }
+  #tkTable .tk-name, #tkTable td { white-space: nowrap; }
+  .m-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+  .btn-cancel { background:none; border:none; color:var(--muted); font:inherit; font-weight:600;
+                cursor:pointer; padding:10px 14px; border-radius:10px; }
+  .btn-cancel:hover { background:#f1f4f8; color:var(--ink); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="page-hero-main">
+        <span class="page-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8V5l8-3 8 3v5.2C20 17.5 12 22 12 22z"/></svg>
+            Quản trị
+        </span>
+        <h1>Tài khoản</h1>
+        <p>Tạo, sửa, khoá / mở và đặt lại mật khẩu cho các tài khoản trong hệ thống.</p>
+    </div>
+    <div class="page-hero-actions">
+        <button class="btn btn-onhero" type="button" onclick="tkOpen('mdlThem')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Thêm tài khoản
+        </button>
+    </div>
+    <span class="page-hero-art">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+</div>
+
+<div class="card">
+    <div class="lookup-head">
+        <div>
+            <h2>Danh sách tài khoản</h2>
+            <p class="sub" style="margin:0">Gõ để lọc theo họ tên, email hoặc số điện thoại.</p>
+        </div>
+        <span class="count-pill" id="tkCount">{{ danh_sach_tk|length }} tài khoản</span>
+    </div>
+
+    <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="tkSearch" placeholder="Tìm họ tên / email / số điện thoại…">
+    </div>
+
+    <div class="table-wrap table-scroll" style="margin-top:14px">
+        <table class="data" id="tkTable">
+            <thead>
+                <tr>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th style="width:130px">Điện thoại</th>
+                    <th style="width:90px">Vai trò</th>
+                    <th style="width:110px">Trạng thái</th>
+                    <th style="width:200px;text-align:right">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tk in danh_sach_tk %}
+                {% set la_minh = (tk.MaTK == ma_tk_hien_tai) %}
+                {% set co_quyen = la_minh
+                    or (nguoi_dung.vai_tro == 'superadmin' and tk.VaiTro != 'superadmin')
+                    or (nguoi_dung.vai_tro == 'admin' and tk.VaiTro == 'user') %}
+                <tr>
+                    <td>
+                        <div class="tk-name">{{ tk.HoNguoiDung }} {{ tk.TenNguoiDung }}
+                            {% if la_minh %}<span class="tag tag-me">Bạn</span>{% endif %}
+                        </div>
+                        <div class="tk-code">{{ tk.MaTK }}</div>
+                    </td>
+                    <td>{{ tk.Email }}</td>
+                    <td>{{ tk.SoDienThoai or '-' }}</td>
+                    <td><span class="tag role-{{ tk.VaiTro }}">{{ tk.VaiTro }}</span></td>
+                    <td>
+                        {% if tk.TrangThai == 'active' %}
+                        <span class="tag st-active">Hoạt động</span>
+                        {% else %}
+                        <span class="tag st-locked">Đã khoá</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="icon-btn" type="button" title="Sửa"
+                                    data-ma="{{ tk.MaTK }}" data-ho="{{ tk.HoNguoiDung }}" data-ten="{{ tk.TenNguoiDung }}"
+                                    data-email="{{ tk.Email }}" data-sdt="{{ tk.SoDienThoai or '' }}" data-vaitro="{{ tk.VaiTro }}"
+                                    onclick="tkSua(this)" {{ 'disabled' if not co_quyen }}>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+                            </button>
+                            <button class="icon-btn warn" type="button" title="Đặt lại mật khẩu"
+                                    data-ma="{{ tk.MaTK }}" data-email="{{ tk.Email }}" onclick="tkMatKhau(this)"
+                                    {{ 'disabled' if not co_quyen }}>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                            </button>
+                            <form method="post" action="{{ url_for('tai_khoan_trang_thai') }}" style="display:inline">
+                                <input type="hidden" name="ma_tk" value="{{ tk.MaTK }}">
+                                {% if tk.TrangThai == 'active' %}
+                                <button class="icon-btn danger" type="submit" title="Khoá tài khoản"
+                                        {{ 'disabled' if la_minh or not co_quyen }}>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                </button>
+                                {% else %}
+                                <button class="icon-btn" type="submit" title="Mở khoá tài khoản"
+                                        {{ 'disabled' if not co_quyen }}>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                                </button>
+                                {% endif %}
+                            </form>
+                            <form method="post" action="{{ url_for('tai_khoan_xoa') }}" style="display:inline"
+                                  onsubmit="return confirm('Xoá vĩnh viễn tài khoản {{ tk.Email }}? Không thể hoàn tác.');">
+                                <input type="hidden" name="ma_tk" value="{{ tk.MaTK }}">
+                                <button class="icon-btn danger" type="submit" title="Xoá tài khoản"
+                                        {{ 'disabled' if la_minh or not co_quyen }}>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="empty hidden" id="tkEmpty">Không tìm thấy tài khoản phù hợp.</div>
+</div>
+
+
+<div class="ovl" id="mdlThem">
+    <form class="box" method="post" action="{{ url_for('tai_khoan_them') }}">
+        <h3>Thêm tài khoản</h3>
+        <p class="m-sub">Tạo tài khoản mới cho giảng viên hoặc quản trị viên.</p>
+        <div class="fld-row">
+            <div class="fld"><label>Họ</label><input name="ho" required></div>
+            <div class="fld"><label>Tên</label><input name="ten" required></div>
+        </div>
+        <div class="fld"><label>Email</label><input type="email" name="email" required></div>
+        <div class="fld-row">
+            <div class="fld"><label>Số điện thoại</label><input name="so_dien_thoai"></div>
+            <div class="fld"><label>Vai trò</label>
+                <select name="vai_tro">
+                    <option value="user">Giảng viên (user)</option>
+                    {% if nguoi_dung.vai_tro == 'superadmin' %}
+                    <option value="admin">Quản trị (admin)</option>
+                    <option value="superadmin">Quản trị cấp cao (superadmin)</option>
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+        <div class="fld"><label>Mật khẩu</label><input type="text" name="mat_khau" required minlength="4" placeholder="Ít nhất 4 ký tự"></div>
+        <div class="m-actions">
+            <button type="button" class="btn-cancel" onclick="tkClose('mdlThem')">Huỷ</button>
+            <button type="submit" class="btn">Tạo tài khoản</button>
+        </div>
+    </form>
+</div>
+
+
+<div class="ovl" id="mdlSua">
+    <form class="box" method="post" action="{{ url_for('tai_khoan_sua') }}">
+        <h3>Sửa tài khoản</h3>
+        <p class="m-sub">Cập nhật hồ sơ và vai trò. Mật khẩu đổi riêng ở nút khoá vàng.</p>
+        <input type="hidden" name="ma_tk" id="su_ma">
+        <div class="fld-row">
+            <div class="fld"><label>Họ</label><input name="ho" id="su_ho" required></div>
+            <div class="fld"><label>Tên</label><input name="ten" id="su_ten" required></div>
+        </div>
+        <div class="fld"><label>Email</label><input type="email" name="email" id="su_email" required></div>
+        <div class="fld-row">
+            <div class="fld"><label>Số điện thoại</label><input name="so_dien_thoai" id="su_sdt"></div>
+            <div class="fld"><label>Vai trò</label>
+                <select name="vai_tro" id="su_vaitro">
+                    <option value="user">Giảng viên (user)</option>
+                    {% if nguoi_dung.vai_tro == 'superadmin' %}
+                    <option value="admin">Quản trị (admin)</option>
+                    <option value="superadmin">Quản trị cấp cao (superadmin)</option>
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+        <div class="m-actions">
+            <button type="button" class="btn-cancel" onclick="tkClose('mdlSua')">Huỷ</button>
+            <button type="submit" class="btn">Lưu thay đổi</button>
+        </div>
+    </form>
+</div>
+
+
+<div class="ovl" id="mdlMatKhau">
+    <form class="box" method="post" action="{{ url_for('tai_khoan_mat_khau') }}">
+        <h3>Đặt lại mật khẩu</h3>
+        <p class="m-sub">Cho tài khoản <b id="mk_email"></b>.</p>
+        <input type="hidden" name="ma_tk" id="mk_ma">
+        <div class="fld"><label>Mật khẩu mới</label><input type="text" name="mat_khau_moi" required minlength="4" placeholder="Ít nhất 4 ký tự"></div>
+        <div class="m-actions">
+            <button type="button" class="btn-cancel" onclick="tkClose('mdlMatKhau')">Huỷ</button>
+            <button type="submit" class="btn">Đặt lại</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function tkOpen(id){ document.getElementById(id).classList.add('show'); }
+function tkClose(id){ document.getElementById(id).classList.remove('show'); }
+
+function tkSua(btn){
+    document.getElementById('su_ma').value     = btn.dataset.ma;
+    document.getElementById('su_ho').value      = btn.dataset.ho;
+    document.getElementById('su_ten').value     = btn.dataset.ten;
+    document.getElementById('su_email').value   = btn.dataset.email;
+    document.getElementById('su_sdt').value     = btn.dataset.sdt;
+    document.getElementById('su_vaitro').value  = btn.dataset.vaitro;
+    tkOpen('mdlSua');
+}
+function tkMatKhau(btn){
+    document.getElementById('mk_ma').value = btn.dataset.ma;
+    document.getElementById('mk_email').textContent = btn.dataset.email;
+    tkOpen('mdlMatKhau');
+}
+
+document.querySelectorAll('.ovl').forEach(function (o) {
+    o.addEventListener('mousedown', function (e) { if (e.target === o) o.classList.remove('show'); });
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.ovl.show').forEach(function (o) { o.classList.remove('show'); });
+});
+
+
+(function () {
+    var box = document.getElementById('tkSearch');
+    if (!box) return;
+    var rows  = [].slice.call(document.querySelectorAll('#tkTable tbody tr'));
+    var count = document.getElementById('tkCount');
+    var empty = document.getElementById('tkEmpty');
+    box.addEventListener('input', function () {
+        var q = box.value.trim().toLowerCase(), hien = 0;
+        rows.forEach(function (tr) {
+            var ok = q === '' || tr.textContent.toLowerCase().indexOf(q) !== -1;
+            tr.style.display = ok ? '' : 'none';
+            if (ok) hien++;
+        });
+        count.textContent = hien + ' / ' + rows.length + ' tài khoản';
+        empty.classList.toggle('hidden', hien !== 0);
+    });
+})();
+</script>
+{% endblock %}

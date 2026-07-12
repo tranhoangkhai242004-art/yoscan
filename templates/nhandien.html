@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Nhận diện ảnh → Excel{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="crumb">Công cụ</div>
+        <h1 class="page-title">Nhận diện ảnh → Xuất Excel</h1>
+        <p class="page-sub">Tải lên ảnh phiếu điểm, hệ thống nhận diện (YOLO + VietOCR) và
+            kết xuất danh sách MSSV / điểm ra file Excel để tải về.</p>
+    </div>
+</div>
+
+<div class="card">
+    <p class="sub">Chọn một hoặc nhiều ảnh phiếu điểm. Sau khi nhận diện, bạn có thể <b>sửa lại
+        những chỗ đọc sai</b> (MSSV, điểm…) rồi mới <b>Xuất Excel</b>.</p>
+    <form method="post" action="{{ url_for('nhan_dien_xu_ly') }}" enctype="multipart/form-data">
+        <div class="dz-field">
+            <span class="dz-label">Ảnh phiếu điểm</span>
+            <label class="dropzone">
+                <input type="file" name="images" accept="image/*" multiple required>
+                <span class="dz-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
+                <span class="dz-title">Kéo thả ảnh vào đây hoặc <b>bấm để chọn</b></span>
+                <span class="dz-sub">Chọn được nhiều ảnh · JPG, PNG</span>
+                <span class="dz-files"></span>
+            </label>
+        </div>
+
+        <details class="adv">
+            <summary>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                Tùy chọn nâng cao
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="adv-body">
+                <div class="row-inline">
+                    <label class="field">
+                        <span>Ngưỡng tin cậy YOLO</span>
+                        <input type="number" name="conf" value="0.5" step="0.05" min="0.1" max="0.95">
+                    </label>
+                    <label class="field">
+                        <span>Xoay ảnh (độ)</span>
+                        <input type="number" name="angle" value="0" step="90">
+                    </label>
+                </div>
+            </div>
+        </details>
+
+        <div class="ds-actions">
+            <span class="ds-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                Lần nhận diện đầu tiên cần tải model (YOLO + VietOCR) nên có thể mất 10–30 giây.
+            </span>
+            <button class="btn btn-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Nhận diện ảnh
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

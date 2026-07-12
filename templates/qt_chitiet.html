@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Chi tiết bảng điểm{% endblock %}
+
+{% block head %}
+<style>
+  
+  main.page { max-width: none; padding-left: 20px; padding-right: 20px; }
+  body main.page { padding-top: 8px !important; }
+
+  
+  .diem-input { width: 64px; padding: 6px 8px; text-align: center; font: inherit; font-weight: 600;
+      color: var(--ink); border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      transition: border-color .15s, box-shadow .15s, background .15s; }
+  .diem-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,42,84,.12); }
+  .diem-input.doi { background: #fff8e6; border-color: #f2c94c; }     
+  .diem-input.sai { background: #fdecec; border-color: #e05b5b; }     
+  .luu-diem-bar { display: flex; align-items: center; gap: 10px; }
+  #btnLuuDiem[disabled] { opacity: .5; cursor: not-allowed; }
+  .luu-diem-msg { font-size: 13px; font-weight: 600; display: none; }
+  .luu-diem-msg.ok { display: inline; color: var(--ok, #1e7d43); }
+  .luu-diem-msg.err { display: inline; color: var(--err, #c22525); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="page-hero-main">
+        <span class="page-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/></svg>
+            Bảng điểm
+        </span>
+        <h1>{{ dot.TenHocPhan or dot.MaHocPhan }}</h1>
+        <p>Toàn bộ điểm sinh viên của đợt <code>{{ dot.MaThongTinDanhSach }}</code>.</p>
+    </div>
+    <div class="page-hero-actions">
+        <a href="{{ url_for('quan_tri_bang_diem') }}" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Quay lại</a>
+    </div>
+    <span class="page-hero-art">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/></svg>
+    </span>
+</div>
+
+
+<div class="card">
+    <div class="info-grid">
+        <div class="info-item"><span class="k">Học kỳ - Năm học</span><span class="v">{{ dot.HocKiNamHoc }}</span></div>
+        <div class="info-item"><span class="k">Mã học phần</span><span class="v">{{ dot.MaHocPhan }}</span></div>
+        <div class="info-item"><span class="k">Nhóm</span><span class="v">{{ dot.NhomHP }}</span></div>
+        <div class="info-item"><span class="k">Khoa</span><span class="v">{{ dot.TenKhoa or dot.MaKhoa or '-' }}</span></div>
+        <div class="info-item"><span class="k">Người tải lên</span><span class="v">{{ dot.NguoiTao or '-' }}</span></div>
+        <div class="info-item"><span class="k">Số sinh viên</span><span class="v">{{ dot.so_sv }}</span></div>
+        <div class="info-item">
+            <span class="k">Nguồn</span>
+            <span class="v">
+                {% if dot.MaThongTinDanhSach.startswith('HT') %}
+                  <span class="badge badge-ok">Admin tải lên</span>
+                {% else %}
+                  <span class="badge badge-miss">Người dùng tải lên</span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="k">File gốc</span>
+            <span class="v">
+                {% if excel_url %}<a href="{{ excel_url }}" target="_blank">Mở file Excel</a>
+                {% else %}-{% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+
+<div class="card" style="margin-top:20px">
+    <div class="lookup-head">
+        <div>
+            <h2>Danh sách điểm sinh viên</h2>
+            <p class="sub" style="margin:0">Lọc nhanh theo MSSV, họ tên hoặc lớp.
+                Sửa trực tiếp 2 cột điểm rồi bấm <b>Lưu điểm</b> (0–10, bỏ trống = xoá điểm).</p>
+        </div>
+        <div class="luu-diem-bar">
+            <span class="luu-diem-msg" id="luuDiemMsg"></span>
+            <span class="count-pill" id="svCount">{{ sinh_vien|length }} SV</span>
+            {% if sinh_vien %}
+            <button type="button" class="btn btn-primary" id="btnLuuDiem" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Lưu điểm
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if sinh_vien %}
+    <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="svSearch" placeholder="Tìm MSSV / họ tên / lớp…">
+    </div>
+    <div class="table-wrap table-scroll" style="margin-top:14px">
+        <table class="data" id="svTable">
+            <thead>
+                <tr>
+                    <th style="width:56px;text-align:center">STT</th>
+                    <th style="width:130px">MSSV</th>
+                    <th>Họ và tên</th>
+                    <th style="width:120px">Ngày sinh</th>
+                    <th style="width:120px">Lớp</th>
+                    <th style="width:90px;text-align:center">Điểm KT</th>
+                    <th style="width:90px;text-align:center">Điểm thi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sv in sinh_vien %}
+                <tr data-id="{{ sv.MaSV_Excel_ID }}">
+                    <td style="text-align:center;color:var(--muted)">{{ sv.STT }}</td>
+                    <td><code>{{ sv.MaSV }}</code></td>
+                    <td>{{ sv.HoVaTen }}</td>
+                    <td>{{ sv.NgaySinh or '-' }}</td>
+                    <td>{{ sv.Lop or '-' }}</td>
+                    <td class="score"><input class="diem-input" data-k="kt"
+                        value="{{ sv.DiemKT or '' }}" inputmode="decimal" maxlength="5"></td>
+                    <td class="score"><input class="diem-input" data-k="thi"
+                        value="{{ sv.DiemThi or '' }}" inputmode="decimal" maxlength="5"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="empty hidden" id="svEmpty">Không tìm thấy sinh viên phù hợp.</div>
+    {% else %}
+    <div class="empty">Đợt này chưa có sinh viên nào.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var box = document.getElementById('svSearch');
+    if (!box) return;
+    var rows  = [].slice.call(document.querySelectorAll('#svTable tbody tr'));
+    var count = document.getElementById('svCount');
+    var empty = document.getElementById('svEmpty');
+    box.addEventListener('input', function () {
+        var q = box.value.trim().toLowerCase(), hien = 0;
+        rows.forEach(function (tr) {
+            var ok = q === '' || tr.textContent.toLowerCase().indexOf(q) !== -1;
+            tr.style.display = ok ? '' : 'none';
+            if (ok) hien++;
+        });
+        count.textContent = hien + ' / ' + rows.length + ' SV';
+        empty.classList.toggle('hidden', hien !== 0);
+    });
+})();
+
+
+(function () {
+    var btn = document.getElementById('btnLuuDiem');
+    if (!btn) return;
+    var NHAN = btn.innerHTML;
+    var msg = document.getElementById('luuDiemMsg');
+    var inputs = [].slice.call(document.querySelectorAll('#svTable .diem-input'));
+
+
+    function hopLe(v) {
+        var s = v.replace(/\s+/g, '').replace(',', '.');
+        if (s === '') return true;
+        if (!/^\d{1,2}(\.\d{1,2})?$/.test(s)) return false;
+        return parseFloat(s) <= 10;
+    }
+    function baoMsg(text, loai) {
+        msg.textContent = text;
+        msg.className = 'luu-diem-msg' + (loai ? ' ' + loai : '');
+    }
+    function capNhatNut() {
+        var doi = 0, sai = 0;
+        inputs.forEach(function (ip) {
+            if (ip.classList.contains('sai')) sai++;
+            else if (ip.classList.contains('doi')) doi++;
+        });
+        btn.disabled = (doi === 0 || sai > 0);
+        if (sai > 0) baoMsg(sai + ' ô điểm không hợp lệ (0–10)', 'err');
+        else if (doi > 0) baoMsg(doi + ' ô đã sửa, chưa lưu', '');
+        else if (msg.className.indexOf('ok') === -1) baoMsg('', '');
+        return doi;
+    }
+    inputs.forEach(function (ip) {
+        ip.addEventListener('input', function () {
+            ip.classList.toggle('sai', !hopLe(ip.value));
+            ip.classList.toggle('doi', hopLe(ip.value) && ip.value.trim() !== ip.defaultValue.trim());
+            if (msg.classList.contains('ok')) baoMsg('', '');
+            capNhatNut();
+        });
+    });
+
+
+    window.addEventListener('beforeunload', function (e) {
+        if (!btn.disabled) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    btn.addEventListener('click', function () {
+
+        var thayDoi = [];
+        [].forEach.call(document.querySelectorAll('#svTable tbody tr'), function (tr) {
+            var kt = tr.querySelector('.diem-input[data-k="kt"]');
+            var thi = tr.querySelector('.diem-input[data-k="thi"]');
+            if (!kt || !thi) return;
+            if (kt.classList.contains('doi') || thi.classList.contains('doi')) {
+                thayDoi.push({ id: tr.getAttribute('data-id'),
+                               diem_kt: kt.value, diem_thi: thi.value });
+            }
+        });
+        if (!thayDoi.length) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Đang lưu…';
+        fetch('{{ url_for("sua_diem_bang_diem", ma_ttds=dot.MaThongTinDanhSach) }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ diem: thayDoi })
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+            btn.innerHTML = NHAN;
+            if (!res.ok || res.d.error) {
+                btn.disabled = false;
+                baoMsg(res.d.error || 'Không lưu được, thử lại.', 'err');
+                return;
+            }
+
+            inputs.forEach(function (ip) {
+                if (ip.classList.contains('doi')) { ip.defaultValue = ip.value; ip.classList.remove('doi'); }
+            });
+            btn.disabled = true;
+            baoMsg('Đã lưu điểm của ' + thayDoi.length + ' sinh viên.', 'ok');
+        })
+        .catch(function () {
+            btn.innerHTML = NHAN; btn.disabled = false;
+            baoMsg('Lỗi kết nối khi lưu điểm.', 'err');
+        });
+    });
+})();
+</script>
+{% endblock %}

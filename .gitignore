@@ -1,0 +1,40 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.Python
+
+# ---- Secrets / cấu hình cục bộ ----
+.env
+*.local
+
+# ---- Model AI (dung lượng lớn, tải riêng) ----
+static/models/*
+!static/models/.gitkeep
+
+# ---- Dữ liệu runtime (ảnh/Excel người dùng tải lên, ảnh cắt dòng) ----
+static/uploads/*
+!static/uploads/.gitkeep
+static/uploads/dot/*
+!static/uploads/dot/.gitkeep
+static/crops/*
+!static/crops/.gitkeep
+
+# ---- Ảnh đại diện người dùng (giữ default.png) ----
+static/avatars/*
+!static/avatars/default.png
+
+# ---- Sao lưu / dữ liệu tạm ----
+sao_luu/
+*.bak
+*.tmp
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db

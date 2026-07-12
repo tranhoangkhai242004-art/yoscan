@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}YOSCAN{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/yoscan-mark.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/yoscan-mark.png') }}">
+    <link rel="stylesheet" href="{{ static_v('css/style.css') }}">
+    
+    <style id="embed-chrome">
+      html.embedded .navbar{ display:none!important; }
+      html.embedded .chat-shell{ height:100vh!important; }
+      html.embedded body{ background:#fff; }
+    </style>
+    <script>try{ if(window.self!==window.top) document.documentElement.classList.add('embedded'); }catch(e){ document.documentElement.classList.add('embedded'); }</script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+{% if request.endpoint != 'login' %}
+<header class="navbar">
+    {% if nguoi_dung.ma_tk %}
+    <button type="button" class="nav-burger" id="mnavOpen" aria-label="Mở menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    {% endif %}
+    <a class="brand" href="{{ url_for('home') }}">
+        <img class="brand-img" src="{{ url_for('static', filename='img/yoscan.png') }}" alt="YOSCAN">
+        <span class="brand-divider"></span>
+        <span class="brand-name">YO<i>SCAN</i></span>
+    </a>
+    {% if nguoi_dung.ma_tk %}
+    
+    <div style="flex:1"></div>
+    <div class="nav-user">
+        <span class="user-chip">
+            <span class="user-name">{{ nguoi_dung.ho_ten }}</span>
+            <span class="user-role role-{{ nguoi_dung.vai_tro }}">{{ nguoi_dung.vai_tro }}</span>
+        </span>
+        <span class="avatar">{{ (nguoi_dung.ho_ten.split()[-1][:1] | upper) if nguoi_dung.ho_ten else 'U' }}</span>
+        <a href="{{ url_for('logout') }}" class="logout-btn" title="Đăng xuất" aria-label="Đăng xuất">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </a>
+    </div>
+    {% else %}
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}#quytrinh">Quy trình</a>
+        <a href="{{ url_for('home') }}#congnghe">Công nghệ</a>
+        <a href="{{ url_for('home') }}#tinhnang">Tính năng</a>
+    </nav>
+    <a href="{{ url_for('login') }}" class="btn btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Đăng nhập
+    </a>
+    {% endif %}
+</header>
+
+{% if nguoi_dung.ma_tk %}
+
+<div class="mnav-backdrop" id="mnavBackdrop"></div>
+<aside class="mnav" id="mnav" aria-hidden="true">
+    <div class="mnav-head">
+        <a class="mnav-brand" href="{{ url_for('doi_sanh') }}">
+            <img src="{{ url_for('static', filename='img/yoscan-white-mark.png') }}" alt="YOSCAN">
+            
+            <span class="mb-name"><span>YO<i>SCAN</i></span><small>Rà soát bảng điểm</small></span>
+        </a>
+        <button type="button" class="mnav-x" id="mnavClose" aria-label="Đóng menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <nav class="mnav-links">
+        <a href="{{ url_for('doi_sanh') }}" class="{{ 'active' if request.endpoint == 'doi_sanh' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            Đối sánh
+        </a>
+        <a href="{{ url_for('lich_su') }}" class="{{ 'active' if request.endpoint in ['lich_su', 'lich_su_chi_tiet'] }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Lịch sử
+        </a>
+        <a href="{{ url_for('chat') }}" class="{{ 'active' if request.endpoint == 'chat' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            Trợ lý AI
+        </a>
+        {% if nguoi_dung.la_quan_tri %}
+        <p class="mnav-sec">Quản trị</p>
+        <a href="{{ url_for('quan_tri_hoc_phan') }}" class="{{ 'active' if request.endpoint == 'quan_tri_hoc_phan' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Học phần
+        </a>
+        <a href="{{ url_for('quan_tri_bang_diem') }}" class="{{ 'active' if request.endpoint in ['quan_tri_bang_diem', 'chi_tiet_bang_diem'] }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Bảng điểm
+        </a>
+        <a href="{{ url_for('quan_tri_tai_khoan') }}" class="{{ 'active' if request.endpoint == 'quan_tri_tai_khoan' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Tài khoản
+        </a>
+        <a href="{{ url_for('quan_tri_cau_hinh') }}" class="{{ 'active' if request.endpoint == 'quan_tri_cau_hinh' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Cấu hình AI
+        </a>
+        {% endif %}
+    </nav>
+    <div class="mnav-foot">
+        <div class="mnav-user">
+            <span class="avatar">{{ (nguoi_dung.ho_ten.split()[-1][:1] | upper) if nguoi_dung.ho_ten else 'U' }}</span>
+            <span class="mu-name">
+                <b>{{ nguoi_dung.ho_ten }}</b>
+                <small>{{ nguoi_dung.vai_tro }}</small>
+            </span>
+        </div>
+        <a class="mnav-out" href="{{ url_for('logout') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Đăng xuất
+        </a>
+    </div>
+</aside>
+{% endif %}
+{% endif %}
+
+<main class="{% block main_class %}page{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap" id="flashWrap">
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}" role="status">
+            <span class="flash-ico">
+              {% if cat == 'error' %}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              {% else %}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              {% endif %}
+            </span>
+            <span class="flash-msg">{{ msg }}</span>
+            <button type="button" class="flash-x" aria-label="Đóng">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<script>
+
+document.querySelectorAll('.dropzone').forEach(function (dz) {
+    var input = dz.querySelector('input[type=file]');
+    if (!input) return;
+    var out = dz.querySelector('.dz-files');
+    input.addEventListener('change', function () {
+        if (!out) return;
+        var n = input.files.length;
+        if (!n) out.textContent = '';
+        else if (n === 1) out.textContent = input.files[0].name;
+        else out.textContent = n + ' tệp đã chọn';
+    });
+    ['dragenter', 'dragover'].forEach(function (e) {
+        dz.addEventListener(e, function (ev) { ev.preventDefault(); dz.classList.add('drag'); });
+    });
+    ['dragleave', 'drop'].forEach(function (e) {
+        dz.addEventListener(e, function () { dz.classList.remove('drag'); });
+    });
+});
+
+
+(function () {
+    var mn = document.getElementById('mnav'), bd = document.getElementById('mnavBackdrop'),
+        op = document.getElementById('mnavOpen'), cl = document.getElementById('mnavClose');
+    if (!mn || !op) return;
+    function open() {
+        mn.classList.add('show'); bd.classList.add('show');
+        document.body.classList.add('mnav-lock');
+        op.setAttribute('aria-expanded', 'true'); mn.setAttribute('aria-hidden', 'false');
+    }
+    function close() {
+        mn.classList.remove('show'); bd.classList.remove('show');
+        document.body.classList.remove('mnav-lock');
+        op.setAttribute('aria-expanded', 'false'); mn.setAttribute('aria-hidden', 'true');
+    }
+    op.addEventListener('click', open);
+    if (cl) cl.addEventListener('click', close);
+    if (bd) bd.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+
+
+(function () {
+    var wrap = document.getElementById('flashWrap');
+    if (!wrap) return;
+    function dismiss(t) {
+        if (!t || t.dataset.gone) return;
+        t.dataset.gone = '1';
+        t.classList.add('hide');
+        setTimeout(function () { t.remove(); if (!wrap.children.length) wrap.remove(); }, 320);
+    }
+    [].forEach.call(wrap.querySelectorAll('.flash'), function (t, i) {
+        var x = t.querySelector('.flash-x');
+        if (x) x.addEventListener('click', function () { dismiss(t); });
+        setTimeout(function () { dismiss(t); }, 4200 + i * 500);
+    });
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

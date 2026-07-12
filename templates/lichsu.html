@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+{% block title %}Lịch sử đối sánh{% endblock %}
+
+{% block head %}
+<style>
+
+main.page { max-width: none; padding-left: 20px; padding-right: 20px; }
+
+body main.page { padding-top: 8px !important; }
+
+
+.ls-hero {
+    position: relative; overflow: hidden;
+    border-radius: 16px; padding: 16px 28px; margin-bottom: 24px;
+    border: 1px solid rgba(0, 42, 84, .12);
+    background: linear-gradient(135deg, #0b4e88 0%, #043c6f 100%);
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+}
+.ls-hero-content { position: relative; z-index: 1; max-width: 640px; }
+.ls-hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255, 255, 255, .16); color: #ffffff;
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 6px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+}
+.ls-hero-badge svg { width: 16px; height: 16px; }
+.ls-hero h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.01em; color: #ffffff; }
+.ls-hero p { margin: 8px 0 0; color: rgba(255, 255, 255, .82); font-size: 15.5px; }
+.ls-hero-watermark { position: absolute; right: 22px; bottom: -26px; color: rgba(255, 255, 255, .12); pointer-events: none; user-select: none; }
+.ls-hero-watermark svg { width: 160px; height: 160px; }
+@media (max-width: 640px) { .ls-hero-watermark { display: none; } }
+
+
+.ls-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.ls-card-ico {
+    flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--primary-soft); color: var(--primary-dark);
+    border: 1px solid var(--primary-soft2);
+}
+.ls-card-ico svg { width: 22px; height: 22px; }
+.ls-card-text { flex: 1; min-width: 0; }
+.ls-card-text h2 { margin: 0; font-size: 18.5px; }
+.ls-card-text .sub { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+
+
+#lsTable thead th {
+    background: #f7f9fc; color: var(--muted);
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    padding-top: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--border-strong);
+}
+#lsTable tbody td { vertical-align: middle; padding-top: 13px; padding-bottom: 13px; }
+#lsTable tbody tr { transition: background .14s; }
+#lsTable tbody tr:hover td { background: #f6f9ff; }
+
+
+.ls-time { white-space: nowrap; }
+.ls-time .ls-rel { display: block; font-weight: 700; color: var(--ink); font-size: 13.5px; }
+.ls-time .ls-abs { display: block; margin-top: 2px; color: var(--faint); font-size: 11.5px;
+    font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+
+.ls-mode { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 10px;
+    background: var(--primary-soft); color: var(--primary-deep); border: 1px solid var(--primary-soft2);
+    border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.ls-mode svg { width: 14px; height: 14px; flex: 0 0 auto; opacity: .75; }
+
+
+.ls-user { display: inline-flex; align-items: center; gap: 9px; }
+.ls-user .av { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    background: var(--primary-soft); color: var(--primary-deep); border: 1px solid var(--primary-soft2); }
+.ls-user .nm { font-weight: 600; color: var(--ink); }
+
+.ls-count-cell { text-align: center; }
+.ls-count-cell .badge { min-width: 34px; justify-content: center; }
+.badge-zero { background: #f1f4f8; color: #aab6c4; }   
+
+
+.ls-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: nowrap; align-items: center; }
+.ls-view {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px;
+    border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap;
+    background: var(--primary-soft); color: var(--primary-deep);
+    border: 1px solid var(--primary-soft2); transition: .15s;
+}
+.ls-view svg { width: 16px; height: 16px; }
+.ls-view:hover { background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 6px 16px rgba(0, 42, 84, .22); transform: translateY(-1px); }
+.ls-del {
+    display: inline-grid; place-items: center; width: 38px; height: 38px;
+    border-radius: 10px; cursor: pointer; flex: 0 0 auto;
+    background: #fff; color: var(--faint); border: 1px solid var(--border-strong); transition: .15s;
+}
+.ls-del svg { width: 17px; height: 17px; }
+.ls-del:hover { background: #fef2f2; color: var(--err); border-color: #fecaca; transform: translateY(-1px); }
+.ls-del:disabled { opacity: .5; cursor: default; transform: none; }
+
+
+#lsTable input[type="checkbox"] {
+    width: 17px; height: 17px; cursor: pointer; vertical-align: middle;
+    accent-color: var(--primary);
+}
+.ls-check-cell { text-align: center; width: 40px; }
+
+
+.ls-xuat {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
+    border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    white-space: nowrap; border: 1px solid #15803d; transition: .15s;
+    background: #16a34a; color: #fff;
+}
+.ls-xuat svg { width: 17px; height: 17px; }
+.ls-xuat:hover { background: #15803d; box-shadow: 0 6px 16px rgba(22, 163, 74, .3); transform: translateY(-1px); }
+.ls-xuat:disabled { opacity: .5; cursor: default; transform: none; box-shadow: none; }
+
+
+@media (max-width: 640px) {
+    .ls-card-head { flex-wrap: wrap; }
+    .ls-card-text { flex: 1 1 0; min-width: 160px; }
+    .ls-xuat { order: 5; flex: 1 1 100%; justify-content: center; padding: 11px 16px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ls-hero">
+    <div class="ls-hero-content">
+        <span class="ls-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2.5"/></svg>
+            Nhật ký rà soát
+        </span>
+        <h1>Lịch sử đối sánh</h1>
+        <p>Mỗi dòng là một lần đối sánh đã chạy. Bấm <b>Xem lại</b> để mở
+            nguyên trạng kết quả kèm xuất Excel{% if la_admin %} · Bạn là quản trị nên thấy của mọi người{% endif %}.</p>
+    </div>
+    <span class="ls-hero-watermark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2.5"/></svg>
+    </span>
+</div>
+
+<div class="card">
+    <div class="ls-card-head">
+        <span class="ls-card-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <div class="ls-card-text">
+            <h2>Các phiên đối sánh</h2>
+            <p class="sub">Lọc theo chế độ rồi mở chi tiết từng lần.</p>
+        </div>
+        {% if danh_sach %}
+        <button type="button" class="ls-xuat" id="btnXuatLS"
+                title="Xuất Excel gộp: không tích chọn = xuất tất cả phiên đang hiển thị; tích chọn = chỉ xuất các phiên đã tích">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span id="btnXuatLSText">Xuất Excel tất cả</span>
+        </button>
+        {% endif %}
+        <span class="count-pill" id="lsCount">{{ danh_sach|length }} phiên</span>
+    </div>
+
+    {% if danh_sach %}
+    
+    <form id="lsXuatForm" method="post" action="{{ url_for('lich_su_xuat') }}" hidden>
+        <input type="hidden" name="ma_ds" id="lsXuatMa">
+    </form>
+
+    <div class="filter-bar">
+        <label class="field">
+            <span>Chế độ</span>
+            <select id="fCheDo">
+                <option value="">- Tất cả -</option>
+                {% for cd in danh_sach | map(attribute='CheDo') | unique | sort %}
+                <option value="{{ cd }}">{{ cd }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="button" class="btn btn-ghost btn-sm" id="fReset">Xoá lọc</button>
+    </div>
+
+    <div class="table-wrap table-scroll" style="margin-top:16px">
+        <table class="data" id="lsTable">
+            <thead>
+                <tr>
+                    <th class="ls-check-cell">
+                        <input type="checkbox" id="lsCheckAll"
+                               title="Chọn / bỏ chọn tất cả các phiên đang hiển thị">
+                    </th>
+                    <th>Thời gian</th>
+                    <th>Chế độ</th>
+                    {% if la_admin %}<th>Người đối sánh</th>{% endif %}
+                    <th style="text-align:center">Ảnh</th>
+                    <th style="text-align:center">Dòng</th>
+                    <th style="text-align:center">Khớp</th>
+                    <th style="text-align:center">Không khớp</th>
+                    <th style="text-align:center">Không thấy</th>
+                    <th style="width:176px;text-align:right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in danh_sach %}
+                <tr data-chedo="{{ d.CheDo }}" data-ma="{{ d.MaDoiSanh }}">
+                    <td class="ls-check-cell">
+                        <input type="checkbox" class="ls-check" value="{{ d.MaDoiSanh }}"
+                               title="Tích chọn phiên này để xuất Excel">
+                    </td>
+                    <td class="ls-time">
+                        <span class="ls-rel" data-ts="{{ d.NgayDoiSanh }}">{{ d.NgayDoiSanh }}</span>
+                        <span class="ls-abs"></span>
+                    </td>
+                    <td>
+                        <span class="ls-mode">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                            {{ d.CheDo }}
+                        </span>
+                    </td>
+                    {% if la_admin %}
+                    <td>
+                        {% if d.NguoiDoiSanh %}
+                        <span class="ls-user">
+                            <span class="av">{{ d.NguoiDoiSanh.split()[-1][:1] | upper }}</span>
+                            <span class="nm">{{ d.NguoiDoiSanh }}</span>
+                        </span>
+                        {% else %}<span class="ls-abs">-</span>{% endif %}
+                    </td>
+                    {% endif %}
+                    <td class="score">{{ d.SoAnh }}</td>
+                    <td class="score">{{ d.TongDong }}</td>
+                    <td class="ls-count-cell"><span class="badge {{ 'badge-ok' if d.SoKhop else 'badge-zero' }}">{{ d.SoKhop }}</span></td>
+                    <td class="ls-count-cell">
+                        <span class="badge {{ 'badge-lech' if d.SoLech else 'badge-zero' }}">{{ d.SoLech }}</span>
+                    </td>
+                    <td class="ls-count-cell">
+                        <span class="badge {{ 'badge-miss' if d.SoKhongThay else 'badge-zero' }}">{{ d.SoKhongThay }}</span>
+                    </td>
+                    <td>
+                        <div class="ls-actions">
+                            <a class="ls-view"
+                               href="{{ url_for('lich_su_chi_tiet', ma_doi_sanh=d.MaDoiSanh) }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                Xem lại</a>
+                            <button type="button" class="ls-del js-xoa"
+                                    data-ma="{{ d.MaDoiSanh }}" title="Xoá phiên đối sánh này" aria-label="Xoá">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="empty hidden" id="lsEmpty">Không có phiên nào khớp bộ lọc.</div>
+    {% else %}
+    <div class="empty">Chưa có phiên đối sánh nào. Hãy thực hiện đối sánh ở trang
+        <a href="{{ url_for('doi_sanh') }}">Đối sánh &amp; Xuất Excel</a>.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var table = document.getElementById('lsTable');
+    if (!table) return;
+
+
+    function relTime(ts) {
+        var d = new Date(ts.replace(' ', 'T'));
+        if (isNaN(d.getTime())) return ts;
+        var s = (Date.now() - d.getTime()) / 1000;
+        if (s < 0) s = 0;
+        if (s < 45) return 'vừa xong';
+        if (s < 90) return '1 phút trước';
+        var m = Math.floor(s / 60);
+        if (m < 60) return m + ' phút trước';
+        var h = Math.floor(s / 3600);
+        if (h < 24) return h + ' giờ trước';
+        var day = Math.floor(s / 86400);
+        if (day === 1) return 'hôm qua';
+        if (day < 30) return day + ' ngày trước';
+        var mo = Math.floor(day / 30);
+        if (mo < 12) return mo + ' tháng trước';
+        return Math.floor(day / 365) + ' năm trước';
+    }
+    function fmtAbs(ts) {
+        var p = ts.split(/[ :\-]/);
+        if (p.length < 5) return ts;
+        return p[2] + '/' + p[1] + '/' + p[0] + ' · ' + p[3] + ':' + p[4];
+    }
+    [].forEach.call(table.querySelectorAll('.ls-rel'), function (el) {
+        var ts = el.getAttribute('data-ts') || '';
+        if (!ts) return;
+        el.textContent = relTime(ts);
+        var abs = el.parentNode.querySelector('.ls-abs');
+        if (abs) abs.textContent = fmtAbs(ts);
+        el.closest('td').setAttribute('title', ts);
+    });
+
+    var fCheDo = document.getElementById('fCheDo');
+    var fReset = document.getElementById('fReset');
+    var rows   = [].slice.call(table.querySelectorAll('tbody tr'));
+    var count  = document.getElementById('lsCount');
+    var empty  = document.getElementById('lsEmpty');
+
+    function loc() {
+        var cd = fCheDo.value, hien = 0;
+        rows.forEach(function (tr) {
+            if (tr.dataset.removed) return;
+            var ok = (cd === '' || tr.dataset.chedo === cd);
+            tr.style.display = ok ? '' : 'none';
+            if (ok) hien++;
+            else {
+
+                var cb = tr.querySelector('.ls-check');
+                if (cb) cb.checked = false;
+            }
+        });
+        count.textContent = hien + ' / ' + rows.filter(function (r) { return !r.dataset.removed; }).length + ' phiên';
+        empty.classList.toggle('hidden', hien !== 0);
+        capNhatXuat();
+    }
+    fCheDo.addEventListener('change', loc);
+    fReset.addEventListener('click', function () { fCheDo.value = ''; loc(); });
+
+
+    var btnXuat  = document.getElementById('btnXuatLS');
+    var btnText  = document.getElementById('btnXuatLSText');
+    var checkAll = document.getElementById('lsCheckAll');
+    var formXuat = document.getElementById('lsXuatForm');
+    var inputMa  = document.getElementById('lsXuatMa');
+
+    function dongHien() {
+        return rows.filter(function (tr) {
+            return !tr.dataset.removed && tr.style.display !== 'none';
+        });
+    }
+    function dongDaTich() {
+        return dongHien().filter(function (tr) {
+            var cb = tr.querySelector('.ls-check');
+            return cb && cb.checked;
+        });
+    }
+    function capNhatXuat() {
+        if (!btnXuat) return;
+        var hien = dongHien().length, tich = dongDaTich().length;
+        btnText.textContent = tich > 0
+            ? 'Xuất ' + tich + ' phiên đã chọn'
+            : 'Xuất Excel tất cả' + (hien < rows.filter(function (r) { return !r.dataset.removed; }).length ? ' (đang lọc)' : '');
+        btnXuat.disabled = (hien === 0);
+        checkAll.checked = (hien > 0 && tich === hien);
+        checkAll.indeterminate = (tich > 0 && tich < hien);
+    }
+    checkAll.addEventListener('change', function () {
+        dongHien().forEach(function (tr) {
+            var cb = tr.querySelector('.ls-check');
+            if (cb) cb.checked = checkAll.checked;
+        });
+        capNhatXuat();
+    });
+    table.addEventListener('change', function (ev) {
+        if (ev.target.classList.contains('ls-check')) capNhatXuat();
+    });
+    if (btnXuat) btnXuat.addEventListener('click', function () {
+
+        var ds = dongDaTich();
+        if (!ds.length) ds = dongHien();
+        if (!ds.length) return;
+        inputMa.value = ds.map(function (tr) { return tr.dataset.ma; }).join(',');
+        formXuat.submit();
+    });
+    capNhatXuat();
+
+
+    table.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.js-xoa');
+        if (!btn) return;
+        var ma = btn.dataset.ma;
+        if (!confirm('Xoá phiên đối sánh này khỏi lịch sử? Hành động không thể hoàn tác.')) return;
+        btn.disabled = true;
+        fetch('{{ url_for("lich_su_xoa", ma_doi_sanh="__MA__") }}'.replace('__MA__', ma), {
+            method: 'POST'
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j && j.ok) {
+                var tr = btn.closest('tr');
+                tr.dataset.removed = '1';
+                tr.remove();
+                loc();
+            } else {
+                alert((j && j.error) || 'Không xoá được.');
+                btn.disabled = false;
+            }
+        }).catch(function () {
+            alert('Lỗi kết nối khi xoá.');
+            btn.disabled = false;
+        });
+    });
+})();
+</script>
+{% endblock %}

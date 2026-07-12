@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}Kết quả nhận diện - sửa &amp; xuất Excel{% endblock %}
+
+{% block head %}
+<style>
+
+main.page { max-width: none; padding-left: 20px; padding-right: 20px; }
+body main.page { padding-top: 8px !important; }
+
+
+.nd-head img, .et-crop { cursor: zoom-in; transition: border-color .15s, box-shadow .15s; }
+.nd-head img:hover, .et-crop:hover { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 42, 84, .12); }
+.lb-overlay { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center;
+    padding: 30px; background: rgba(0, 22, 48, .82); cursor: zoom-out; }
+.lb-overlay.show { display: flex; }
+.lb-overlay img { max-width: 96%; max-height: 92vh; border-radius: 8px; background: #fff;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .55); cursor: default; }
+.lb-close { position: absolute; top: 18px; right: 22px; width: 42px; height: 42px; border-radius: 50%;
+    border: none; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .15s; }
+.lb-close:hover { background: rgba(255, 255, 255, .3); }
+.lb-close svg { width: 22px; height: 22px; }
+
+.nd-block { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 20px; overflow: hidden; }
+.nd-head { display: flex; gap: 14px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); background: #fcfdfe; flex-wrap: wrap; }
+.nd-head img { max-height: 84px; width: auto; border-radius: 10px; border: 1px solid var(--border); }
+.nd-head .nd-name { font-weight: 700; color: var(--ink); font-size: 14px; word-break: break-all; }
+.nd-head .nd-count-pill { margin-left: auto; }
+
+.nd-meta { border-bottom: 1px solid var(--border); }
+.nd-meta > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px; padding: 12px 18px; font-weight: 600; font-size: 13px; color: var(--ink); user-select: none; }
+.nd-meta > summary::-webkit-details-marker { display: none; }
+.nd-meta > summary svg.ic { color: var(--primary-dark); width: 17px; height: 17px; }
+.nd-meta > summary .chev { margin-left: auto; width: 16px; height: 16px; color: var(--faint); transition: .2s; }
+.nd-meta[open] > summary .chev { transform: rotate(180deg); }
+.nd-meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px 16px; padding: 2px 18px 18px; }
+@media (max-width: 900px) { .nd-meta-grid { grid-template-columns: 1fr 1fr; } }
+.nd-meta-grid .field { margin-bottom: 0; }
+.nd-meta-grid .field > span { font-size: 12px; }
+
+.nd-meta-grid .field input {
+    width: 100%; padding: 10px 12px; font-size: 13.5px;
+    border: 1px solid var(--border-strong); border-radius: 9px;
+    background: #fbfcfe; color: var(--ink); font-family: inherit; transition: .15s;
+}
+.nd-meta-grid .field input:focus {
+    outline: none; border-color: var(--primary); background: #fff;
+    box-shadow: 0 0 0 3px rgba(0, 42, 84, .14);
+}
+.nd-meta-grid .field input::placeholder { color: var(--faint); }
+
+.nd-tablewrap { overflow-x: auto; }
+table.edit-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 1160px; background: #fff; }
+table.edit-table th { background: #f5f8fb; color: #51607a; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.edit-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.edit-table tbody tr:last-child td { border-bottom: none; }
+table.edit-table input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; font-family: inherit; color: var(--text); transition: .15s; }
+table.edit-table input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(11, 77, 138, .15); }
+.et-col-crop { width: 380px; }
+.et-c-name { width: 200px; }
+.et-crop { display: block; width: 100%; max-width: 100%; height: auto; max-height: 62px; object-fit: contain; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
+.et-raw { font-size: 11px; color: var(--faint); margin-top: 4px; word-break: break-word; line-height: 1.35; }
+.et-raw b { color: var(--muted); font-weight: 600; }
+.et-c-stt { width: 58px; } .et-c-stt input { text-align: center; }
+.et-c-mssv { width: 140px; }
+.et-c-dob { width: 118px; } .et-c-lop { width: 116px; }
+.et-c-sc { width: 76px; } .et-c-sc input { text-align: center; font-weight: 700; }
+.et-c-del { width: 46px; text-align: center; }
+.row-del { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-strong); background: #fff; color: var(--muted); cursor: pointer; display: inline-grid; place-items: center; transition: .15s; }
+.row-del:hover { color: var(--err); border-color: #f1c7c7; background: var(--err-soft); }
+.row-del svg { width: 15px; height: 15px; }
+.et-empty td { text-align: center; color: var(--muted); padding: 22px; font-size: 13px; }
+
+.nd-foot { padding: 13px 18px; }
+.btn-add { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 9px; border: 1px dashed var(--primary-soft2); background: var(--primary-soft); color: var(--primary-deep); font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; transition: .15s; }
+.btn-add:hover { background: var(--primary-soft2); }
+.btn-add svg { width: 15px; height: 15px; }
+
+.nd-bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding: 14px 20px; background: rgba(255, 255, 255, .95); backdrop-filter: saturate(180%) blur(10px); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.nd-bar .nd-sum { color: var(--muted); font-size: 13.5px; }
+.nd-bar .nd-sum b { color: var(--ink); }
+.nd-bar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="page-hero-main">
+        <span class="page-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+            Nhận diện → Excel
+        </span>
+        <h1>Kiểm tra &amp; chỉnh sửa kết quả</h1>
+        <p>{{ khoi_anh|length }} ảnh · {{ tong_dong }} dòng nhận diện. Sửa các ô sai rồi bấm <b>Xuất Excel</b>.</p>
+    </div>
+    <div class="page-hero-actions">
+        <a href="{{ url_for('nhan_dien') }}" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Nhận diện ảnh khác
+        </a>
+        <button type="button" class="btn btn-success btn-xuat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Xuất Excel
+        </button>
+    </div>
+    <span class="page-hero-art">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+    </span>
+</div>
+
+<form id="xuatForm" method="post" action="{{ url_for('nhan_dien_xuat') }}">
+    <input type="hidden" name="du_lieu" id="duLieu">
+
+    {% for block in khoi_anh %}
+    {% set ok = block.header_ocr_kha_dung %}
+    {% set h = block.header or {} %}
+    <section class="nd-block" data-idx="{{ loop.index0 }}">
+        <div class="nd-head">
+            
+            {% for u in (block.trang_urls or [block.image_url]) %}
+            <img src="{{ u }}" alt="phiếu điểm trang {{ loop.index }}">
+            {% endfor %}
+            <span class="nd-name">{{ block.ten_anh }}</span>
+            {% if (block.trang_urls or [])|length > 1 %}<span class="meta-pill">{{ block.trang_urls|length }} trang</span>{% endif %}
+            <span class="meta-pill nd-count-pill">{{ block.rows|length }} dòng</span>
+        </div>
+
+        <details class="nd-meta"{% if loop.first %} open{% endif %}>
+            <summary>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M16 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h6M9 17h6"/></svg>
+                Thông tin phiếu (để xuất đúng mẫu - tùy chọn)
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="nd-meta-grid">
+                <label class="field"><span>Tên học phần</span><input class="nd-h" data-k="ten_hp" value="{{ (h.hoc_phan if ok else '') or '' }}"></label>
+                <label class="field"><span>Mã học phần</span><input class="nd-h" data-k="ma_hp" value="{{ (h.ma_hp if ok else '') or '' }}"></label>
+                <label class="field"><span>Nhóm</span><input class="nd-h" data-k="nhom" value="{{ (h.nhom if ok else '') or '' }}"></label>
+                <label class="field"><span>Số TC</span><input class="nd-h" data-k="so_tc" value=""></label>
+                <label class="field"><span>Học kỳ</span><input class="nd-h" data-k="hoc_ky" value="{{ (h.hoc_ky if ok else '') or '' }}"></label>
+                <label class="field"><span>Năm học</span><input class="nd-h" data-k="nam_hoc" value="{{ (h.nam_hoc if ok else '') or '' }}"></label>
+                <label class="field"><span>Ngày thi</span><input class="nd-h" data-k="ngay_thi" value=""></label>
+                <label class="field"><span>Phòng thi</span><input class="nd-h" data-k="phong_thi" value=""></label>
+            </div>
+        </details>
+
+        <div class="nd-tablewrap">
+            <table class="edit-table">
+                <thead>
+                    <tr>
+                        <th class="et-col-crop">Ảnh dòng (OCR)</th>
+                        <th class="et-c-stt">STT</th>
+                        <th class="et-c-mssv">MSSV</th>
+                        <th class="et-c-name">Họ và tên</th>
+                        <th class="et-c-dob">Ngày sinh</th>
+                        <th class="et-c-lop">Lớp</th>
+                        <th class="et-c-sc">Đ.KT</th>
+                        <th class="et-c-sc">Đ.Thi</th>
+                        <th class="et-c-del"></th>
+                    </tr>
+                </thead>
+                <tbody class="nd-rows">
+                    {% for r in block.rows %}
+                    <tr class="nd-row">
+                        <td class="et-col-crop">
+                            {% if r.crop_url %}<img class="et-crop" src="{{ r.crop_url }}" alt="dòng điểm">{% endif %}
+                            {% if r.raw_text %}<div class="et-raw"><b>OCR:</b> {{ r.raw_text }}</div>{% endif %}
+                            {% if r.nguon_dong == 'gemini' %}<div class="et-raw"><b>↳</b> AI đọc lại dòng này</div>{% endif %}
+                            {% if r.nguon_dong == 'cat_lai' %}<div class="et-raw"><b>↳</b> hộp bị cụt - đã cắt lại theo lưới kẻ</div>{% endif %}
+                            {% if r.dong_bo_sung %}<div class="et-raw"><b>↳</b> dòng bổ sung (YOLO bỏ sót, dò theo lưới kẻ)</div>{% endif %}
+                            {% if r.trang and r.trang > 1 %}<div class="et-raw"><b>↳</b> trang {{ r.trang }}</div>{% endif %}
+                        </td>
+                        <td class="et-c-stt"><input class="nd-c" data-k="stt" value="{{ r.stt or '' }}"></td>
+                        <td class="et-c-mssv"><input class="nd-c" data-k="mssv" value="{{ r.mssv or '' }}"></td>
+                        <td class="et-c-name"><input class="nd-c" data-k="hoten" value="{{ r.hoten or '' }}"></td>
+                        <td class="et-c-dob"><input class="nd-c" data-k="ngaysinh" value="{{ r.ngaysinh or '' }}"></td>
+                        <td class="et-c-lop"><input class="nd-c" data-k="lop" value="{{ r.lop or '' }}"></td>
+                        <td class="et-c-sc"><input class="nd-c" data-k="diem_kt" value="{{ r.diem_kt_chuan or r.diem_kt or '' }}"></td>
+                        <td class="et-c-sc"><input class="nd-c" data-k="diem_thi" value="{{ r.diem_thi_chuan or r.diem_thi or '' }}"></td>
+                        <td class="et-c-del"><button type="button" class="row-del" title="Xóa dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>
+                    </tr>
+                    {% endfor %}
+                    {% if not block.rows %}
+                    <tr class="et-empty"><td colspan="9">Không nhận diện được dòng nào trên ảnh này. Bấm “Thêm dòng” để nhập thủ công.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="nd-foot">
+            <button type="button" class="btn-add">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm dòng
+            </button>
+        </div>
+    </section>
+    {% endfor %}
+
+    <div class="nd-bar">
+        <div class="nd-sum">Tổng: <b>{{ khoi_anh|length }}</b> phiếu · <b id="ndTongDong">{{ tong_dong }}</b> dòng</div>
+        <div class="nd-bar-actions">
+            <a href="{{ url_for('nhan_dien') }}" class="btn btn-ghost">Nhận diện ảnh khác</a>
+            <button type="button" class="btn btn-success btn-xuat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                Xuất Excel
+            </button>
+        </div>
+    </div>
+</form>
+
+
+<div class="lb-overlay" id="lbOverlay">
+    <button type="button" class="lb-close" id="lbClose" title="Đóng" aria-label="Đóng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <img id="lbImg" src="" alt="Xem ảnh">
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var form = document.getElementById('xuatForm');
+    if (!form) return;
+
+    var TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+    function makeRow() {
+        var tr = document.createElement('tr');
+        tr.className = 'nd-row';
+        var cols = [['stt', 'et-c-stt'], ['mssv', 'et-c-mssv'], ['hoten', 'et-c-name'],
+                    ['ngaysinh', 'et-c-dob'], ['lop', 'et-c-lop'],
+                    ['diem_kt', 'et-c-sc'], ['diem_thi', 'et-c-sc']];
+        var html = '<td class="et-col-crop"><div class="et-raw">(thêm thủ công)</div></td>';
+        cols.forEach(function (c) {
+            html += '<td class="' + c[1] + '"><input class="nd-c" data-k="' + c[0] + '"></td>';
+        });
+        html += '<td class="et-c-del"><button type="button" class="row-del" title="Xóa dòng">' + TRASH + '</button></td>';
+        tr.innerHTML = html;
+        return tr;
+    }
+
+    function updateCount() {
+        var tong = 0;
+        form.querySelectorAll('.nd-block').forEach(function (blk) {
+            var n = blk.querySelectorAll('.nd-row').length;
+            tong += n;
+            var pill = blk.querySelector('.nd-count-pill');
+            if (pill) pill.textContent = n + ' dòng';
+        });
+        var t = document.getElementById('ndTongDong');
+        if (t) t.textContent = tong;
+    }
+
+    form.addEventListener('click', function (e) {
+        var add = e.target.closest('.btn-add');
+        if (add) {
+            var blk = add.closest('.nd-block');
+            var empty = blk.querySelector('.et-empty');
+            if (empty) empty.remove();
+            blk.querySelector('.nd-rows').appendChild(makeRow());
+            updateCount();
+            return;
+        }
+        var del = e.target.closest('.row-del');
+        if (del) {
+            var tr = del.closest('.nd-row');
+            if (tr) { tr.remove(); updateCount(); }
+        }
+    });
+
+    function exportData() {
+        var payload = [];
+        form.querySelectorAll('.nd-block').forEach(function (blk) {
+            var meta = {};
+            blk.querySelectorAll('.nd-h').forEach(function (i) { meta[i.dataset.k] = (i.value || '').trim(); });
+            var rows = [];
+            blk.querySelectorAll('.nd-row').forEach(function (tr) {
+                var r = {};
+                tr.querySelectorAll('.nd-c').forEach(function (i) { r[i.dataset.k] = (i.value || '').trim(); });
+                if (r.mssv || r.hoten || r.diem_kt || r.diem_thi) rows.push(r);
+            });
+            payload.push({ meta: meta, rows: rows });
+        });
+        document.getElementById('duLieu').value = JSON.stringify(payload);
+        form.submit();
+    }
+
+    document.querySelectorAll('.btn-xuat').forEach(function (b) {
+        b.addEventListener('click', exportData);
+    });
+
+    updateCount();
+})();
+
+
+(function () {
+    var overlay = document.getElementById('lbOverlay');
+    var lbImg = document.getElementById('lbImg');
+    var lbClose = document.getElementById('lbClose');
+    if (!overlay || !lbImg) return;
+
+    function open(src) { lbImg.src = src; overlay.classList.add('show'); }
+    function close() { overlay.classList.remove('show'); lbImg.src = ''; }
+
+
+    document.addEventListener('click', function (e) {
+        var img = e.target.closest('.et-crop, .nd-head img');
+        if (!img || !img.src) return;
+        open(img.src);
+    });
+
+    overlay.addEventListener('click', function (e) { if (e.target !== lbImg) close(); });
+    lbClose.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Quản trị · Cấu hình AI{% endblock %}
+
+{% block head %}
+<style>
+  
+  main.page { max-width:none; padding-left:20px; padding-right:20px; }
+  body main.page { padding-top:8px !important; }
+  
+  @media (max-width:600px){ main.page { padding-left:14px; padding-right:14px; } }
+
+  .cfg-status { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .cfg-status .dot { width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
+  .cfg-status .dot.on  { background:#16a34a; box-shadow:0 0 0 4px rgba(22,163,74,.15); }
+  .cfg-status .dot.off { background:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,.15); }
+
+  .mdl-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:6px; }
+  @media (max-width:720px){ .mdl-grid{ grid-template-columns:1fr; } }
+  
+  .mdl-grid > * { min-width:0; }
+  
+  .mdl-grid table.data { min-width:560px; }
+  .mdl-grid table.data td:nth-child(3), .mdl-grid table.data td:nth-child(4) { white-space:nowrap; }
+  
+  @media (max-width:640px){
+    .mdl-grid table.data { min-width:0; }
+    .mdl-grid table.data thead { display:none; }
+    .mdl-grid table.data, .mdl-grid table.data tbody,
+    .mdl-grid table.data tr, .mdl-grid table.data td { display:block; }
+    .mdl-grid table.data tr { padding:11px 13px; border-bottom:1px solid var(--border); }
+    .mdl-grid table.data tr:last-child { border-bottom:none; }
+    .mdl-grid table.data td { padding:2px 0; border-bottom:none; text-align:left !important; }
+    .mdl-grid table.data td::before { content:attr(data-label) ": "; font-size:11.5px; font-weight:600; color:var(--muted); }
+    .mdl-grid table.data td:first-child::before { content:""; }
+    .mdl-grid table.data td:first-child { font-size:14px; padding-bottom:4px; }
+  }
+  .mdl-box { border:1.5px solid var(--border-strong); border-radius:14px; padding:16px; background:#fff; }
+  .mdl-box h3 { margin:0 0 2px; font-size:15px; color:var(--ink); display:flex; align-items:center; gap:8px; }
+  .mdl-box .desc { margin:0 0 12px; font-size:12.5px; color:var(--muted); }
+  .mdl-box .tag-engine { font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; background:var(--primary-soft); color:var(--primary-deep); }
+
+  .fld { margin-bottom:0; }
+  .fld label { display:block; font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:5px; }
+  .fld select, .fld input[type=file] { width:100%; height:44px; padding:0 12px; border:1.5px solid var(--border-strong);
+        border-radius:10px; font-size:14px; font-family:inherit; color:var(--ink); background:#fff; }
+  .fld input[type=file] { display:flex; align-items:center; }
+  .fld input[type=file]::file-selector-button,
+  .fld input[type=file]::-webkit-file-upload-button {
+        height:30px; margin-right:12px; padding:0 14px; border:none; border-radius:8px;
+        background:var(--primary-soft); color:var(--primary-deep); font-weight:600; font-size:13px;
+        font-family:inherit; cursor:pointer; }
+  .fld select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(4,60,111,.12); }
+  
+  .cur-file { margin-top:8px; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .cur-file b { color:var(--ink); font-family:ui-monospace,Consolas,monospace; }
+  .mdl-empty { font-size:13px; color:#b45309; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:9px 12px; }
+
+  .up-row { display:grid; grid-template-columns:140px 1fr auto; gap:10px; align-items:end; }
+  @media (max-width:720px){ .up-row{ grid-template-columns:1fr; } }
+  .up-row .btn { height:44px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="page-hero-main">
+        <span class="page-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8V5l8-3 8 3v5.2C20 17.5 12 22 12 22z"/></svg>
+            Quản trị
+        </span>
+        <h1>Cấu hình AI</h1>
+        <p>Tải lên model <b>YOLO</b> / <b>VietOCR</b> mới là dùng ngay, model cũ ngừng sử dụng.</p>
+    </div>
+    <span class="page-hero-art">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+    </span>
+</div>
+
+
+<div class="card">
+    <div class="lookup-head">
+        <div>
+            <h2>Model đang sử dụng</h2>
+            <p class="sub" style="margin:0">Tự động cập nhật ngay khi có model mới tải lên - không cần chọn tay.</p>
+        </div>
+        <div class="cfg-status">
+            <span class="dot {{ 'on' if san_sang else 'off' }}"></span>
+            <span>{{ 'Sẵn sàng' if san_sang else 'Thiếu file model' }}</span>
+        </div>
+    </div>
+
+    <div class="mdl-grid">
+        
+        <div class="mdl-box">
+            <h3><span class="tag-engine">YOLO</span> Phát hiện vùng</h3>
+            <p class="desc">Mô hình khoanh vùng header và từng dòng điểm trên ảnh phiếu.</p>
+            {% if yolo_phien_ban %}
+            <div class="cur-file"><b>{{ yolo_phien_ban.TenPhienBan }}</b> - {{ yolo_dang_dung }}</div>
+            <div class="cur-file">Dùng từ: {{ yolo_phien_ban.NgayBatDauDung.strftime('%d/%m/%Y %H:%M') }}</div>
+            {% if yolo_phien_ban.Mota %}<div class="cur-file">Mô tả: {{ yolo_phien_ban.Mota }}</div>{% endif %}
+            {% elif ds_yolo %}
+            <div class="cur-file">Đang dùng: <b>{{ yolo_dang_dung }}</b></div>
+            {% else %}
+            <div class="mdl-empty">Chưa có file model YOLO nào. Hãy tải lên ở mục dưới.</div>
+            {% endif %}
+        </div>
+
+        
+        <div class="mdl-box">
+            <h3><span class="tag-engine">VietOCR</span> Đọc chữ</h3>
+            <p class="desc">Mô hình đọc nội dung text (MSSV, điểm…) từ các vùng đã khoanh.</p>
+            {% if ocr_phien_ban %}
+            <div class="cur-file"><b>{{ ocr_phien_ban.TenPhienBan }}</b> - {{ ocr_dang_dung }}</div>
+            <div class="cur-file">Dùng từ: {{ ocr_phien_ban.NgayBatDauDung.strftime('%d/%m/%Y %H:%M') }}</div>
+            {% if ocr_phien_ban.Mota %}<div class="cur-file">Mô tả: {{ ocr_phien_ban.Mota }}</div>{% endif %}
+            {% elif ds_ocr %}
+            <div class="cur-file">Đang dùng: <b>{{ ocr_dang_dung }}</b></div>
+            {% else %}
+            <div class="mdl-empty">Chưa có file model VietOCR nào. Hãy tải lên ở mục dưới.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<div class="card" style="margin-top:20px">
+    <div class="lookup-head">
+        <div>
+            <h2>Tải lên model mới</h2>
+            <p class="sub" style="margin:0">Tải lên là hệ thống dùng NGAY model này, model cũ ngừng được sử dụng.</p>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('cau_hinh_tai_model') }}" enctype="multipart/form-data">
+        <div class="up-row">
+            <div class="fld">
+                <label>Loại model</label>
+                <select name="loai" id="upLoai">
+                    <option value="yolo">YOLO ({{ ext_yolo }})</option>
+                    <option value="ocr">VietOCR ({{ ext_ocr }})</option>
+                </select>
+            </div>
+            <div class="fld">
+                <label>File model</label>
+                <input type="file" name="file_model" id="upFile" accept="{{ ext_yolo }}" required>
+            </div>
+            <button class="btn" type="submit">Tải lên &amp; dùng ngay</button>
+        </div>
+        <div class="fld" style="margin-top:12px">
+            <label>Mô tả phiên bản (tuỳ chọn)</label>
+            <textarea name="mota" rows="2" placeholder="Vd: huấn luyện thêm dữ liệu phiếu điểm khoa CNTT…"
+                      style="width:100%; padding:10px 12px; border:1.5px solid var(--border-strong); border-radius:10px;
+                             font-size:14px; font-family:inherit; color:var(--ink); resize:vertical"></textarea>
+        </div>
+        <p class="cur-file" style="margin-top:10px">Đuôi file hợp lệ: YOLO <b>{{ ext_yolo }}</b>, VietOCR <b>{{ ext_ocr }}</b>.</p>
+    </form>
+</div>
+
+
+<div class="card" style="margin-top:20px">
+    <div class="lookup-head">
+        <div>
+            <h2>Lịch sử phiên bản</h2>
+            <p class="sub" style="margin:0">Toàn bộ các phiên bản model đã từng tải lên, kèm thời gian dùng.</p>
+        </div>
+    </div>
+
+    <div class="mdl-grid">
+        <div>
+            <h3 style="font-size:14px;margin:0 0 8px"><span class="tag-engine">YOLO</span></h3>
+            {% if lich_su_yolo %}
+            <div class="table-wrap table-scroll">
+                <table class="data">
+                    <thead><tr><th>Phiên bản</th><th>Mô tả</th><th>Bắt đầu dùng</th><th>Ngừng dùng</th><th style="text-align:center">Trạng thái</th></tr></thead>
+                    <tbody>
+                        {% for pb in lich_su_yolo %}
+                        <tr>
+                            <td data-label="Phiên bản"><b>{{ pb.TenPhienBan }}</b></td>
+                            <td data-label="Mô tả">{{ pb.Mota or '-' }}</td>
+                            <td data-label="Bắt đầu dùng">{{ pb.NgayBatDauDung.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td data-label="Ngừng dùng">{{ pb.NgayDungDung.strftime('%d/%m/%Y %H:%M') if pb.NgayDungDung else '-' }}</td>
+                            <td data-label="Trạng thái" style="text-align:center">
+                                {% if pb.TrangThai == 'Đang dùng' %}<span class="badge badge-ok">Đang dùng</span>
+                                {% else %}<span class="badge badge-miss">Đã dừng</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="mdl-empty">Chưa có phiên bản YOLO nào.</div>
+            {% endif %}
+        </div>
+
+        <div>
+            <h3 style="font-size:14px;margin:0 0 8px"><span class="tag-engine">VietOCR</span></h3>
+            {% if lich_su_ocr %}
+            <div class="table-wrap table-scroll">
+                <table class="data">
+                    <thead><tr><th>Phiên bản</th><th>Mô tả</th><th>Bắt đầu dùng</th><th>Ngừng dùng</th><th style="text-align:center">Trạng thái</th></tr></thead>
+                    <tbody>
+                        {% for pb in lich_su_ocr %}
+                        <tr>
+                            <td data-label="Phiên bản"><b>{{ pb.TenPhienBan }}</b></td>
+                            <td data-label="Mô tả">{{ pb.Mota or '-' }}</td>
+                            <td data-label="Bắt đầu dùng">{{ pb.NgayBatDauDung.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td data-label="Ngừng dùng">{{ pb.NgayDungDung.strftime('%d/%m/%Y %H:%M') if pb.NgayDungDung else '-' }}</td>
+                            <td data-label="Trạng thái" style="text-align:center">
+                                {% if pb.TrangThai == 'Đang dùng' %}<span class="badge badge-ok">Đang dùng</span>
+                                {% else %}<span class="badge badge-miss">Đã dừng</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="mdl-empty">Chưa có phiên bản VietOCR nào.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+(function () {
+    var loai = document.getElementById('upLoai');
+    var file = document.getElementById('upFile');
+    if (!loai || !file) return;
+    var EXT = { yolo: '{{ ext_yolo }}', ocr: '{{ ext_ocr }}' };
+    loai.addEventListener('change', function () { file.accept = EXT[loai.value] || ''; });
+})();
+</script>
+{% endblock %}

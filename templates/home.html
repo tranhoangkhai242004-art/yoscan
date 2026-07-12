@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ · YOSCAN{% endblock %}
+{% block main_class %}landing{% endblock %}
+
+{% block content %}
+
+<section class="lp-hero lp-hero-center">
+    <div class="wrap">
+        <div class="lp-hero-text">
+            <h1 class="reveal">Số hoá bảng điểm bằng <span class="hl">AI</span>, tiết kiệm hàng giờ rà soát</h1>
+            <p class="lead reveal d1">Nhận diện bảng điểm viết tay bằng YOLOv11 + VietOCR, đối sánh với dữ liệu
+                gốc và phát hiện sai lệch chỉ trong vài giây.</p>
+            <div class="hero-cta reveal d2">
+                <a href="{{ url_for('doi_sanh') }}" class="btn btn-lg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    Bắt đầu đối sánh
+                </a>
+                <a href="#quytrinh" class="btn btn-lg btn-ghost-hero">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>
+                    Xem quy trình
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-video reveal d4">
+            <video src="{{ url_for('static', filename='videos/videotrangchu.mp4') }}"
+                   autoplay loop muted playsinline></video>
+        </div>
+    </div>
+</section>
+
+
+
+<section class="lp-stats2">
+    <div class="wrap">
+        <div class="st2-panel reveal">
+            <div class="st2-item"><div class="n">30.000<span>+</span></div><div class="l">Số mẫu<br>huấn luyện</div></div>
+            <div class="st2-item"><div class="n">97,85<span>%</span></div><div class="l">Độ chính xác</div></div>
+            <div class="st2-item"><div class="n">35</div><div class="l">Bảng điểm<br>kiểm tra thực nghiệm</div></div>
+            <div class="st2-item"><div class="n">1.172</div><div class="l">Dòng kiểm tra<br>thực nghiệm</div></div>
+        </div>
+    </div>
+</section>
+
+
+<section class="land-sec tint" id="quytrinh">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="eyebrow">Quy trình</span>
+            <h2>Bốn bước từ ảnh phiếu đến kết quả</h2>
+            <p>Toàn bộ quá trình rà soát được tự động hoá - bạn chỉ cần tải ảnh phiếu lên,
+                hệ thống nhận diện, đọc chữ, đối sánh và trả về báo cáo chi tiết chỉ trong vài giây.</p>
+        </div>
+        <ol class="qt2-steps">
+            <li class="qt2-step reveal">
+                <div class="qt2-node">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                    <span class="qt2-no">1</span>
+                </div>
+                <div class="qt2-tx">
+                    <h3>Tải ảnh phiếu</h3>
+                    <p>Kéo thả một lúc nhiều ảnh phiếu ghi điểm - ảnh chụp điện thoại hay
+                        ảnh scan đều dùng được. Hệ thống tự xếp hàng đợi và xử lý lần lượt.</p>
+                    <img class="qt2-shot" loading="lazy" onerror="this.remove()"
+                         src="{{ url_for('static', filename='img/landing/quytrinh-1.png') }}"
+                         alt="Bước 1: tải ảnh phiếu điểm lên">
+                </div>
+            </li>
+            <li class="qt2-step reveal d1">
+                <div class="qt2-node">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span class="qt2-no">2</span>
+                </div>
+                <div class="qt2-tx">
+                    <h3>Phát hiện vùng</h3>
+                    <p>YOLOv11 quét toàn bộ ảnh, khoanh vùng học kỳ, học phần, nhóm và tách
+                        riêng từng dòng điểm - kể cả khi phiếu chụp hơi nghiêng.</p>
+                    <img class="qt2-shot" loading="lazy" onerror="this.remove()"
+                         src="{{ url_for('static', filename='img/landing/quytrinh-2.png') }}"
+                         alt="Bước 2: YOLO khoanh vùng bảng điểm">
+                </div>
+            </li>
+            <li class="qt2-step reveal d2">
+                <div class="qt2-node">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                    <span class="qt2-no">3</span>
+                </div>
+                <div class="qt2-tx">
+                    <h3>Đọc chữ</h3>
+                    <p>VietOCR đọc từng vùng đã cắt: MSSV, họ tên, điểm KT / điểm thi -
+                        hỗ trợ chữ viết tay tiếng Việt có dấu, kèm độ tin cậy từng trường.</p>
+                    <img class="qt2-shot" loading="lazy" onerror="this.remove()"
+                         src="{{ url_for('static', filename='img/landing/quytrinh-3.png') }}"
+                         alt="Bước 3: VietOCR đọc từng dòng điểm">
+                </div>
+            </li>
+            <li class="qt2-step reveal d3">
+                <div class="qt2-node">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span class="qt2-no">4</span>
+                </div>
+                <div class="qt2-tx">
+                    <h3>Đối sánh &amp; báo cáo</h3>
+                    <p>Kết quả được ghép theo MSSV rồi so với dữ liệu gốc: dòng lệch tô đỏ
+                        nổi bật, phiên đối sánh lưu lại để mở xem hoặc xuất Excel sau này.</p>
+                    <img class="qt2-shot" loading="lazy" onerror="this.remove()"
+                         src="{{ url_for('static', filename='img/landing/quytrinh-4.png') }}"
+                         alt="Bước 4: kết quả đối sánh, dòng lệch tô đỏ">
+                </div>
+            </li>
+        </ol>
+    </div>
+</section>
+
+
+<section class="land-sec" id="congnghe">
+    <div class="wrap">
+        <div class="tech2-panel reveal">
+            <div class="sec-head">
+                <span class="eyebrow">Công nghệ</span>
+                <h2>Hai mô hình AI kết hợp</h2>
+                <p>YOLOv11 khoanh vùng bảng điểm, VietOCR đọc chữ tiếng Việt có dấu - cho độ chính xác cao
+                    trên phiếu điểm thực tế.</p>
+            </div>
+            <div class="flow2 reveal" aria-hidden="true">
+                <span class="fl-chip">Ảnh phiếu điểm</span><span class="fl-arr">&rarr;</span>
+                <span class="fl-chip">YOLOv11 khoanh vùng</span><span class="fl-arr">&rarr;</span>
+                <span class="fl-chip">Cắt từng dòng</span><span class="fl-arr">&rarr;</span>
+                <span class="fl-chip">VietOCR đọc chữ</span><span class="fl-arr">&rarr;</span>
+                <span class="fl-chip hot">Đối sánh &amp; báo cáo</span>
+            </div>
+            <div class="tech2-grid">
+                <article class="tech2-card reveal d1">
+                    <div class="tc2-top">
+                        <span class="tc2-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg></span>
+                        <div><span class="tag">YOLOv11</span><h3>Phát hiện vùng bảng điểm</h3></div>
+                    </div>
+                    <p>Mô hình phát hiện đối tượng thời gian thực - khoanh vùng học kỳ, học phần, nhóm và
+                        từng dòng điểm trước khi đưa sang bước đọc chữ.</p>
+                    <ul class="ticks">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Khoanh vùng tiêu đề, học phần, nhóm</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Tách từng dòng điểm của sinh viên</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Tùy chỉnh ngưỡng tin cậy &amp; góc xoay</li>
+                    </ul>
+                </article>
+                <article class="tech2-card reveal d2">
+                    <div class="tc2-top">
+                        <span class="tc2-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>
+                        <div><span class="tag">VietOCR</span><h3>Đọc chữ tiếng Việt</h3></div>
+                    </div>
+                    <p>Mô hình nhận dạng ký tự dựa trên Transformer - đọc tốt chữ in và viết tay tiếng Việt
+                        có dấu từ vùng do YOLOv11 cắt ra.</p>
+                    <ul class="ticks">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Hỗ trợ tiếng Việt có dấu, viết tay</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Đọc MSSV, họ tên, điểm KT / điểm thi</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Ghép theo MSSV để đối sánh dữ liệu</li>
+                    </ul>
+                </article>
+            </div>
+            <div class="tech2-acc reveal d2">
+                <div class="big">94,42<span>%</span></div>
+                <div class="txt"><b>Độ chính xác kết hợp YOLOv11 + VietOCR</b><br>
+                    trên tập phiếu điểm thử nghiệm thực tế.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="land-sec tint" id="loiich">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="eyebrow">Lợi ích</span>
+            <h2>Vì sao nên rà soát điểm bằng YOSCAN?</h2>
+            <p>Thay việc dò từng dòng giữa ảnh phiếu và file Excel bằng một quy trình tự động -
+                nhanh hơn, ít sai sót hơn và mọi thứ đều được lưu vết.</p>
+        </div>
+        <div class="wh2-grid">
+            <div class="wh2-item reveal">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <h3>Tiết kiệm hàng giờ mỗi đợt điểm</h3>
+                <p>Một phiếu 40 dòng được nhận diện và đối sánh trong khoảng 1 phút, thay vì phải dò
+                    thủ công từng dòng giữa ảnh phiếu và bảng điểm gốc.</p>
+            </div>
+            <div class="wh2-item reveal d1">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                <h3>Hạn chế sai sót thủ công</h3>
+                <p>Máy đối chiếu từng ô điểm theo MSSV nên không bỏ sót dòng nào, mọi sai lệch
+                    đều được tô đỏ và liệt kê rõ ràng để xử lý ngay.</p>
+            </div>
+            <div class="wh2-item reveal d2">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                <h3>Không cần cài đặt</h3>
+                <p>Chạy hoàn toàn trên trình duyệt, đăng nhập là dùng được ngay - không yêu cầu
+                    cấu hình máy mạnh hay phần mềm cài kèm.</p>
+            </div>
+            <div class="wh2-item reveal">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 6.5-10 6.5L2 8.5 12 2z"/><path d="m2 14 10 6.5L22 14"/></svg></div>
+                <h3>Xử lý nhiều ảnh một lượt</h3>
+                <p>Tải cả xấp phiếu lên cùng lúc: hàng đợi tự động xử lý lần lượt
+                    nên không phải chờ trắng màn hình.</p>
+            </div>
+            <div class="wh2-item reveal d1">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div>
+                <h3>Dữ liệu tập trung một chỗ</h3>
+                <p>Đợt điểm, phiên đối sánh, file Excel kết quả đều nằm trong hệ thống -
+                    cần là mở lại nguyên trạng, không lo thất lạc.</p>
+            </div>
+            <div class="wh2-item reveal d2">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                <h3>Đăng nhập &amp; phân quyền rõ ràng</h3>
+                <p>Quản trị viên quản lý đợt điểm, học phần, tài khoản và cấu hình, người dùng
+                    thường chỉ thao tác trong phạm vi được cấp.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="land-sec" id="tinhnang">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="eyebrow">Tính năng</span>
+            <h2>Mọi thứ bạn cần để rà soát điểm</h2>
+            <p>Từ nhận diện ảnh đến quản lý dữ liệu và báo cáo sai lệch - tất cả trong một hệ thống.</p>
+        </div>
+        <div class="ft2-grid">
+            <div class="ft2-item ft2-big reveal">
+                <div class="ft2-head">
+                    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+                    <div class="tx">
+                        <h3>Đối sánh bảng điểm</h3>
+                        <p>So ảnh phiếu với file Excel vừa tải lên, hoặc với đợt điểm đã có sẵn trong hệ
+                            thống. Kết quả hiện ngay trên màn hình: dòng khớp, dòng lệch và tỉ lệ khớp
+                            của từng phiếu.</p>
+                    </div>
+                </div>
+                <img class="ft2-shot" loading="lazy" onerror="this.remove()"
+                     src="{{ url_for('static', filename='img/landing/tinhnang-doisanh.png') }}"
+                     alt="Trang kết quả đối sánh với các dòng lệch được tô đỏ">
+            </div>
+            <div class="ft2-item reveal d1">
+                <div class="ft2-head">
+                    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M16 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h6M9 17h6"/></svg></div>
+                    <div class="tx">
+                        <h3>Xuất Excel từ ảnh</h3>
+                        <p>Nhận diện MSSV, họ tên và điểm từ ảnh phiếu rồi kết xuất thành file Excel
+                            đúng định dạng để tải về, dùng ngay không cần gõ lại.</p>
+                    </div>
+                </div>
+                <img class="ft2-shot" loading="lazy" onerror="this.remove()"
+                     src="{{ url_for('static', filename='img/landing/tinhnang-excel.png') }}"
+                     alt="File Excel phiếu ghi điểm được kết xuất">
+            </div>
+            <div class="ft2-item reveal d2">
+                <div class="ft2-head">
+                    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                    <div class="tx">
+                        <h3>Xem lịch sử đối sánh</h3>
+                        <p>Mọi phiên đối sánh được lưu nguyên trạng - mở lại xem chi tiết từng dòng,
+                            đối chiếu ảnh gốc và tải Excel bất cứ lúc nào.</p>
+                    </div>
+                </div>
+                <img class="ft2-shot" loading="lazy" onerror="this.remove()"
+                     src="{{ url_for('static', filename='img/landing/tinhnang-lichsu.png') }}"
+                     alt="Danh sách các phiên đối sánh đã lưu">
+            </div>
+            <div class="ft2-item ft2-big reveal d3">
+                <div class="ft2-head">
+                    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg></div>
+                    <div class="tx">
+                        <h3>Trợ lý AI</h3>
+                        <p>Hỏi đáp bằng tiếng Việt về dữ liệu điểm: số dòng lệch, thống kê theo học phần,
+                            tra cứu sinh viên… - câu trả lời lấy trực tiếp từ CSDL của hệ thống.</p>
+                    </div>
+                </div>
+                <img class="ft2-shot" loading="lazy" onerror="this.remove()"
+                     src="{{ url_for('static', filename='img/landing/tinhnang-troly.png') }}"
+                     alt="Chatbox trợ lý AI trả lời về dữ liệu điểm">
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="land-sec tint" id="hoidap">
+    <div class="wrap">
+        <div class="sec-head reveal">
+            <span class="eyebrow">Hỏi đáp</span>
+            <h2>Những câu hỏi thường gặp</h2>
+            <p>Vài điều nên biết trước khi bắt đầu phiên đối sánh đầu tiên của bạn.</p>
+        </div>
+        <div class="faq2 reveal d1">
+            <details class="faq2-item" open>
+                <summary>Ảnh chụp bằng điện thoại có dùng được không?<span class="fq-ic">+</span></summary>
+                <p>Được. Chỉ cần chụp đủ sáng và tương đối vuông góc với mặt phiếu. Với ảnh khó,
+                    hệ thống có sẵn tuỳ chọn chỉnh góc xoay và ngưỡng tin cậy trong phần nâng cao.</p>
+            </details>
+            <details class="faq2-item">
+                <summary>Số viết tay khó đọc thì hệ thống xử lý thế nào?<span class="fq-ic">+</span></summary>
+                <p>VietOCR được huấn luyện thêm trên chữ số viết tay tiếng Việt của phiếu điểm thực tế.
+                    Trường nào không khớp sẽ được đưa cho Gemini 2.5 Flash nhận diện lại lần nữa
+                    rồi mới chốt khớp hay không khớp. Còn với số viết tay quá xấu thì hệ thống
+                    có thể nhận sai.</p>
+            </details>
+            <details class="faq2-item">
+                <summary>Tôi có thể đối sánh với dữ liệu nào?<span class="fq-ic">+</span></summary>
+                <p>Có hai cách: tải file Excel điểm gốc lên ngay lúc đối sánh, hoặc chọn một đợt điểm
+                    đã được nhập sẵn trong hệ thống. Kết quả đều được ghép theo MSSV từng dòng.</p>
+            </details>
+            <details class="faq2-item">
+                <summary>Kết quả đối sánh có xuất ra được không?<span class="fq-ic">+</span></summary>
+                <p>Có. Mỗi phiên đều xuất được file Excel kết quả kèm đánh dấu dòng lệch, phiên cũng
+                    được lưu trong Lịch sử để mở lại hoặc tải về bất cứ lúc nào.</p>
+            </details>
+            <details class="faq2-item">
+                <summary>Xử lý nhiều phiếu cùng lúc có bị chậm không?<span class="fq-ic">+</span></summary>
+                <p>Câu trả lời là có, ảnh được đưa vào hàng đợi và xử lý lần lượt, có tiến trình %
+                    bạn theo dõi được trạng thái từng phiếu trong lúc hệ thống làm việc.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+
+<section class="land-sec">
+    <div class="wrap">
+        <div class="cta2 reveal">
+            <h2>Sẵn sàng rà soát bảng điểm?</h2>
+            <p>Tải ảnh phiếu điểm lên và để hệ thống làm phần còn lại.</p>
+            <a href="{{ url_for('doi_sanh') }}" class="btn btn-lg">Bắt đầu ngay</a>
+            <div class="cta2-ticks">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Không cần cài đặt</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Xử lý nhiều ảnh một lượt</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Lưu lịch sử &amp; xuất Excel</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<footer class="lp-footer">
+    <div class="wrap">
+        <div class="lf-brand">
+            <a class="lf-logo" href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='img/yoscan-white-mark.png') }}" alt="">
+                <span class="lf-lockup">
+                    <span class="lf-name">YO<i>SCAN</i></span>
+                    <span class="lf-sub2">Rà soát bảng điểm</span>
+                </span>
+            </a>
+            <p>Hệ thống nhận diện và rà soát bảng điểm sinh viên bằng YOLOv11 + VietOCR -
+                khóa luận tốt nghiệp.<br>
+                Đề tài Khóa luận tốt nghiệp - Tác giả: Trần Hoàng Khải.</p>
+        </div>
+        <div>
+            <h4>Chức năng</h4>
+            <ul>
+                <li><a href="{{ url_for('doi_sanh') }}">Đối sánh điểm</a></li>
+                <li><a href="{{ url_for('nhan_dien') }}">Nhận diện → Excel</a></li>
+                <li><a href="{{ url_for('lich_su') }}">Lịch sử đối sánh</a></li>
+                <li><a href="{{ url_for('chat') }}">Trợ lý AI</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Hệ thống</h4>
+            <ul>
+                <li><a href="{{ url_for('login') }}">Đăng nhập</a></li>
+                <li><a href="#quytrinh">Quy trình</a></li>
+                <li><a href="#loiich">Lợi ích</a></li>
+                <li><a href="#hoidap">Hỏi đáp</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="wrap">
+        <div class="lf-copy">© 2026 YOSCAN</div>
+    </div>
+</footer>
+
+
+<div class="shot-lb" id="shotLb" hidden><img src="" alt=""></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+    (function () {
+        var els = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) {
+            els.forEach(function (el) { el.classList.add('in'); });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+        els.forEach(function (el) { io.observe(el); });
+    })();
+
+
+    (function () {
+        var lb = document.getElementById('shotLb');
+        if (!lb) return;
+        var im = lb.querySelector('img');
+        document.querySelectorAll('.qt2-shot, .tc2-shot, .ft2-shot').forEach(function (el) {
+            el.style.cursor = 'zoom-in';
+            el.addEventListener('click', function () {
+                im.src = el.src; im.alt = el.alt;
+                lb.hidden = false; document.body.style.overflow = 'hidden';
+            });
+        });
+        function close() { lb.hidden = true; im.src = ''; document.body.style.overflow = ''; }
+        lb.addEventListener('click', close);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Quản trị · Học phần{% endblock %}
+
+{% block head %}
+<style>
+  
+  main.page { max-width: none; padding-left: 20px; padding-right: 20px; }
+  body main.page { padding-top: 8px !important; }
+  
+  #hpTable { min-width: 620px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="page-hero-main">
+        <span class="page-hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8V5l8-3 8 3v5.2C20 17.5 12 22 12 22z"/></svg>
+            Quản trị
+        </span>
+        <h1>Học phần</h1>
+        <p>Nhập danh sách học phần từ Excel và tra cứu các học phần hiện có.</p>
+    </div>
+    <span class="page-hero-art">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </span>
+</div>
+
+
+<div class="card upload-card">
+    <div class="upload-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/></svg>
+    </div>
+    <div class="upload-body">
+        <h2>Import danh sách học phần</h2>
+        <p class="sub">File Excel cần có các cột <i>Mã học phần, Tên học phần, Mã/Tên đơn vị</i>.
+            Học phần đã có sẵn sẽ được bỏ qua, hệ thống chỉ thêm học phần mới.</p>
+        <form method="post" action="{{ url_for('import_hocphan') }}" enctype="multipart/form-data" class="upload-form">
+            <label class="dropzone dz-inline">
+                <input type="file" name="file_excel" accept=".xls,.xlsx" required>
+                <span class="dz-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M16 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h6M9 17h6"/></svg>
+                </span>
+                <span class="dz-text">
+                    <span class="dz-title">Kéo thả file Excel hoặc <b>bấm để chọn</b></span>
+                    <span class="dz-sub">Định dạng .xls, .xlsx</span>
+                    <span class="dz-files"></span>
+                </span>
+            </label>
+            <button class="btn">Tải lên &amp; Import</button>
+        </form>
+    </div>
+</div>
+
+
+<div class="card" style="margin-top:20px">
+    <div class="lookup-head">
+        <div>
+            <h2>Tra cứu học phần</h2>
+            <p class="sub" style="margin:0">Gõ để lọc nhanh theo mã, tên học phần hoặc khoa.</p>
+        </div>
+        <span class="count-pill" id="hpCount">{{ danh_sach_hoc_phan|length }} học phần</span>
+    </div>
+
+    {% if danh_sach_hoc_phan %}
+    <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="hpSearch" placeholder="Tìm mã HP / tên học phần / khoa…">
+    </div>
+    <div class="table-wrap table-scroll" style="margin-top:14px">
+        <table class="data" id="hpTable">
+            <thead>
+                <tr><th style="width:140px">Mã HP</th><th>Tên học phần</th><th>Khoa</th></tr>
+            </thead>
+            <tbody>
+                {% for h in danh_sach_hoc_phan %}
+                <tr>
+                    <td><code>{{ h.MaHocPhan }}</code></td>
+                    <td>{{ h.TenHocPhan }}</td>
+                    <td>{{ h.TenKhoa or h.MaKhoa }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="empty hidden" id="hpEmpty">Không tìm thấy học phần phù hợp.</div>
+    {% else %}
+    <div class="empty">Chưa có học phần nào. Hãy import danh sách học phần ở trên.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var box = document.getElementById('hpSearch');
+    if (!box) return;
+    var rows  = [].slice.call(document.querySelectorAll('#hpTable tbody tr'));
+    var count = document.getElementById('hpCount');
+    var empty = document.getElementById('hpEmpty');
+    box.addEventListener('input', function () {
+        var q = box.value.trim().toLowerCase(), hien = 0;
+        rows.forEach(function (tr) {
+            var ok = q === '' || tr.textContent.toLowerCase().indexOf(q) !== -1;
+            tr.style.display = ok ? '' : 'none';
+            if (ok) hien++;
+        });
+        count.textContent = hien + ' / ' + rows.length + ' học phần';
+        empty.classList.toggle('hidden', hien !== 0);
+    });
+})();
+</script>
+{% endblock %}
